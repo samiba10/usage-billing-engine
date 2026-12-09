@@ -50,10 +50,13 @@ Later (Plan 2): Node 20+ for the dashboard (`brew install node@20`).
 > Read `docs/superpowers/handover.md`, the design spec and the plan in `docs/superpowers/`.
 > Execute Plan 1 natively, task by task, starting with Task 0 (CLAUDE.md and the skills).
 > Explain each step to me in Hebrew; code, commits and docs in English.
-> After each task: run the checks, update the docs, open a PR, and stop so I can review and merge
-> before you start the next task.
+> After each task: run the checks, update the docs, open a PR (Task 0 goes straight to `main`,
+> as the plan says), and stop so I can review and merge before you start the next task.
 
 ## How each task runs
+
+Task 0 is docs only and is committed straight to `main` (the repo has no CI yet); Tasks 1-10 follow
+these steps, one PR each.
 
 1. Branch from `main` (`<type>/<topic>`).
 2. Tests first, with the exact values from the plan; watch them fail.
