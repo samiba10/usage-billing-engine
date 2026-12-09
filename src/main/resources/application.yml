@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: usage-billing-engine
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/billing}
+    username: ${DB_USER:billing}
+    password: ${DB_PASSWORD:billing}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate    # Flyway owns the schema
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+
+billing:
+  # Dev-only dashboard users (HTTP Basic). Passwords are in the README; change them for any real deploy.
+  users:
+    - username: admin
+      password-hash: "$2a$10$AD1bc.k59/F0DteqTcgeSe140YwVAjUosKEgwlFkRV9QFIN8Sy.q6"   # admin-dev-password
+      role: ADMIN
+    - username: viewer
+      password-hash: "$2a$10$ppJNRj0hD9d2Nqkl50MZNOJf8ePzWer7coHIbMmechnbsT2SCt4Yy"   # viewer-dev-password
+      role: VIEWER

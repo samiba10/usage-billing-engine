@@ -1,0 +1,9 @@
+target/
+site/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+.env
+.superpowers/
+.jqwik-database

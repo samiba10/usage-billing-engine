@@ -1,0 +1,41 @@
+# Decisions (ADRs)
+
+## ADR-1: Modular monolith with Spring Modulith
+
+**Context.** The project must show billing correctness in about two weeks. Three options were weighed:
+one app with strict modules; microservices over Kafka (ingest / rating / invoicing); or one app with Kafka
+for ingestion only.
+
+**Decision.** One Spring Boot app split into modules (`catalog`, `customers`, `ingestion`, `usage`,
+`rating`, `invoicing`, `reconciliation`, `web`, `shared`). A module's API is its top-level package;
+internals stay in `internal`. Reactions between modules use application events. `ModularityTest`
+(`ApplicationModules.verify()`) fails the build on a boundary break or a cycle.
+
+**Consequences.** One database transaction keeps close and finalization simple and consistent, and the
+effort goes into billing logic rather than plumbing. It is deliberately not microservices (Grand Hotel
+already shows that). Ingestion sits behind `IngestionPort`, so a Kafka adapter can be added later with a
+before/after benchmark.
+
+## ADR-2: Integer money, unit prices in micro-dollars
+
+**Context.** Unit prices can be below a cent (for example $0.0004 per API call). Floating point loses
+cents, and rounding at different points gives totals that do not add up.
+
+**Decision.** Amounts are `BIGINT` cents. Unit prices are `BIGINT` micro-dollars (1 USD = 1,000,000;
+1 cent = 10,000 micros). Line totals are computed exactly in micros and rounded once per line to cents,
+half away from zero. `Math.multiplyExact` / `addExact` everywhere: overflow throws and maps to HTTP 422
+`amount_overflow`; it never wraps. No `float`, `double` or `BigDecimal` in money or quantity code.
+
+**Consequences.** Totals are exact and reproducible, which re-rating and reconciliation depend on. Every
+variable names its unit (`...Minor`, `...Micros`). Single currency (USD).
+
+## ADR-3: Real PostgreSQL in tests (Testcontainers), no H2
+
+**Context.** Idempotent ingestion uses `ON CONFLICT`, period close uses row locks, and usage totals are SQL
+aggregations. H2 emulates PostgreSQL only partly, so a green H2 test could hide a production bug.
+
+**Decision.** Every integration test runs on PostgreSQL 16 started by Testcontainers
+(`PostgresTestConfig`, `@ServiceConnection`). Flyway applies all migrations from scratch in each run.
+
+**Consequences.** Tests need Docker (locally and in CI) and take a few seconds longer to start. In
+exchange, they test the SQL that runs in production.

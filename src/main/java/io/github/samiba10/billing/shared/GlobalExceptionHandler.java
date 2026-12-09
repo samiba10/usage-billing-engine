@@ -1,0 +1,50 @@
+package io.github.samiba10.billing.shared;
+
+import jakarta.validation.ConstraintViolationException;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.stream.Collectors;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+/** Maps exceptions to {@link ApiError} responses. Overflow is a 422, never a 500 or a wrapped number. */
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+  private final Clock clock;
+
+  public GlobalExceptionHandler(Clock clock) {
+    this.clock = clock;
+  }
+
+  @ExceptionHandler(ArithmeticException.class)
+  public ResponseEntity<ApiError> overflow(ArithmeticException e) {
+    return error(HttpStatus.UNPROCESSABLE_CONTENT.value(), "amount_overflow", "Amount is too large to compute exactly");
+  }
+
+  @ExceptionHandler(DomainException.class)
+  public ResponseEntity<ApiError> domain(DomainException e) {
+    return error(e.status(), e.code(), e.getMessage());
+  }
+
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ApiError> invalidBody(MethodArgumentNotValidException e) {
+    String message =
+        e.getBindingResult().getFieldErrors().stream()
+            .map(f -> f.getField() + ": " + f.getDefaultMessage())
+            .collect(Collectors.joining("; "));
+    return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", message);
+  }
+
+  @ExceptionHandler(ConstraintViolationException.class)
+  public ResponseEntity<ApiError> constraintViolation(ConstraintViolationException e) {
+    return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", e.getMessage());
+  }
+
+  private ResponseEntity<ApiError> error(int status, String code, String message) {
+    return ResponseEntity.status(status).body(new ApiError(code, message, Instant.now(clock)));
+  }
+}
