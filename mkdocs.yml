@@ -23,5 +23,6 @@ exclude_docs: |
 nav:
   - Home: index.md
   - Architecture: architecture.md
+  - Money: money.md
   - Decisions: decisions.md
   - Changelog: changelog.md
