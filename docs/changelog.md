@@ -5,3 +5,4 @@ Documentation is updated in the same commit as the code it describes.
 | Step | Code | Docs |
 |---|---|---|
 | 0 | - | `CLAUDE.md` and repo skills (`verify`, `ship-pr`, `docs-sync`, `money-review`, `billing-scenario-test`, `new-migration`) |
+| 1 | Project skeleton: Spring Boot 4 + Spring Modulith app, `ModularityTest`, `Clock` bean, `ApiError` + `GlobalExceptionHandler`, HTTP Basic security (admin / viewer), OpenAPI, Flyway baseline, Dockerfile + compose, Makefile, CI (verify, docker build, docs) | README, docs site, decisions (ADR-1 to ADR-3), architecture (module map, security) |

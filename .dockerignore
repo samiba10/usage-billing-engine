@@ -1,0 +1,6 @@
+target/
+docs/
+site/
+.git/
+.github/
+.claude/

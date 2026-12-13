@@ -40,9 +40,10 @@ react to each other through Spring application events (`@ApplicationModuleListen
 mvn -B -ntp verify                       # all tests + JaCoCo (Docker must be running: Testcontainers)
 mvn -B -ntp -Dtest=<Class> test          # one test class
 docker compose up --build -d             # Postgres + app on :8080
+make test / make up / make down          # same, through the Makefile
 make docs                                # docs site on :8000 (or: mkdocs serve)
 ```
-The `pom.xml`, `Makefile`, compose file and CI arrive in Task 1.
+Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
 
 ## Rules that must not break
 - Money: `BIGINT` minor units (cents). Unit prices: `BIGINT` micro-dollars (1 USD = 1,000,000; 1 cent = 10,000 micros).

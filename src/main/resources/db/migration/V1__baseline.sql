@@ -1,0 +1,1 @@
+-- Baseline: no tables yet. Each module adds its own migration (see the new-migration skill).
