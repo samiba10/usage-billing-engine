@@ -6,8 +6,24 @@ A backend for SaaS usage-based billing (API calls, storage, seats) built with te
 no event counted twice, versioned prices that can be corrected and re-rated, prorated mid-cycle plan
 changes, gapless invoice numbers, and a reconciliation report that proves usage = invoiced.
 
-**Status:** in progress since Dec 2026. The project skeleton is in place; billing features land one step
-at a time (see [the changelog](docs/changelog.md) and [the plan](docs/superpowers/plans/2026-12-09-billing-core.md)).
+**Status:** in progress since Dec 2026. The billing core (Plan 1) is complete; a dashboard, simulator and
+deploy come next (see [the changelog](docs/changelog.md) and [the plan](docs/superpowers/plans/2026-12-09-billing-core.md)).
+
+## What works so far
+
+- **Catalog**: meters (SUM / MAX), plans with immutable numbered versions, five price types (flat, per unit,
+  tiered, volume, package), corrections linked both ways.
+- **Customers**: subscriptions with anniversary billing periods in UTC, mid-cycle plan changes, cancellations.
+- **Ingestion**: idempotent usage events (`DUPLICATE` / `CONFLICT` by payload hash), batches of up to 1,000,
+  API key.
+- **Rating**: a pure engine - exact micro-dollar math, rounded once per line, tiers restart per segment, flat
+  fees prorated by the second; property-tested.
+- **Invoicing**: periods close after a 24-hour grace window into invoices with gapless numbers
+  (`INV-000001`, proven under concurrency); an upcoming-invoice preview; finalized documents are immutable.
+- **Re-rating**: late events and price corrections are billed as adjustment documents, never by editing.
+- **Reconciliation**: a nightly report per period and meter - `OK`, `MISMATCH` or `UNBILLED`.
+- **Proof**: 142 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
+  over two months ([Testing](docs/testing.md)).
 
 ## Run it
 
@@ -36,3 +52,7 @@ Usage events: `POST /v1/events` with header `X-Api-Key: dev-ingestion-key` (dev 
 
 - [Design](docs/superpowers/specs/2026-12-09-usage-billing-engine-design.md)
 - [Architecture](docs/architecture.md) and [decisions (ADRs)](docs/decisions.md)
+- Features: [money](docs/money.md), [catalog](docs/catalog.md), [billing periods](docs/billing-periods.md),
+  [ingestion](docs/ingestion.md), [usage](docs/usage.md), [rating](docs/rating.md),
+  [invoicing](docs/invoicing.md), [re-rating](docs/rerating.md), [reconciliation](docs/reconciliation.md)
+- [API](docs/api.md), [testing](docs/testing.md), [changelog](docs/changelog.md)

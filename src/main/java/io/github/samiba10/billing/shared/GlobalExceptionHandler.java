@@ -10,6 +10,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 /** Maps exceptions to {@link ApiError} responses. Overflow is a 422, never a 500 or a wrapped number. */
 @RestControllerAdvice
@@ -44,6 +45,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(HttpMessageNotReadableException.class)
   public ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException e) {
     return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", "Request body is not valid JSON for this endpoint");
+  }
+
+  /** A path or query parameter of the wrong type, e.g. an unknown enum value in {@code ?status=}. */
+  @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+  public ResponseEntity<ApiError> typeMismatch(MethodArgumentTypeMismatchException e) {
+    return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", "Invalid value for parameter " + e.getName());
   }
 
   @ExceptionHandler(ConstraintViolationException.class)

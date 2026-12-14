@@ -43,6 +43,9 @@ public interface InvoicingApi {
    */
   List<Long> periodsNeedingRerate();
 
+  /** A billing period by id, OPEN or INVOICED. */
+  Optional<PeriodRef> period(long periodId);
+
   /** The subscription's OPEN period, if it has one. */
   Optional<PeriodRef> openPeriod(long subscriptionId);
 }
