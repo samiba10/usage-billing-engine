@@ -61,5 +61,8 @@ A version is rejected with `400 invalid_plan` (the broken rule in `message`) unl
   `corrects = n`, and sets `n.correctedById`.
 - `CatalogApi.effectiveForBilling(id)` follows `correctedById` to the last link: that is the version
   billing and re-rating use. The original stays as it was, for audit.
+- `CatalogApi.versionEffectiveAt(plan, at)` = the newest uncorrected version with `effectiveFrom <= at`:
+  what a subscription started (or changed) at `at` gets. A new subscription in a corrected version's time gets
+  the correction directly.
 - `CatalogApi.latest(plan)` = the newest version by `effectiveFrom` that has not been corrected (ties: the
   higher number). A correction of an old version therefore never shadows a later price change.

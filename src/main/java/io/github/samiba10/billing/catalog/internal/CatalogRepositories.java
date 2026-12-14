@@ -48,4 +48,11 @@ interface PlanVersionRepository extends JpaRepository<PlanVersionEntity, Long> {
       order by v.effectiveFrom desc, v.version desc
       limit 1""")
   Optional<PlanVersionEntity> latestUncorrected(PlanEntity plan);
+
+  @Query("""
+      select v from PlanVersionEntity v
+      where v.plan = :plan and v.correctedById is null and v.effectiveFrom <= :at
+      order by v.effectiveFrom desc, v.version desc
+      limit 1""")
+  Optional<PlanVersionEntity> inEffectAt(PlanEntity plan, java.time.Instant at);
 }

@@ -41,6 +41,9 @@ erDiagram
   PLAN_VERSIONS |o--o| PLAN_VERSIONS : "corrected by"
   METERS ||--o{ PRICES : "priced by"
   PRICES ||--o{ PRICE_TIERS : has
+  CUSTOMERS ||--o{ SUBSCRIPTIONS : has
+  SUBSCRIPTIONS ||--|{ SUBSCRIPTION_SEGMENTS : "split into"
+  PLAN_VERSIONS ||--o{ SUBSCRIPTION_SEGMENTS : "priced by"
 
   METERS { bigint id PK
     varchar code UK
@@ -69,6 +72,19 @@ erDiagram
     bigint to_qty "null = unbounded"
     bigint unit_price_micros
     bigint flat_fee_micros }
+  CUSTOMERS { bigint id PK
+    varchar external_ref UK
+    varchar name }
+  SUBSCRIPTIONS { bigint id PK
+    bigint customer_id FK
+    int anchor_day "1..31"
+    timestamptz started_at
+    timestamptz cancelled_at "null = running" }
+  SUBSCRIPTION_SEGMENTS { bigint id PK
+    bigint subscription_id FK
+    bigint plan_version_id FK
+    timestamptz from_at
+    timestamptz to_at "null = open" }
 ```
 
 ## Security

@@ -58,3 +58,18 @@ skips corrected versions so that a correction of an old version never shadows a 
 
 **Alternative rejected.** Editing prices in place with an audit table: simpler writes, but re-rating would
 have to rebuild old prices from the audit log, and a missed audit row silently breaks reproducibility.
+
+## ADR-5: Anniversary billing in UTC
+
+**Context.** Periods can follow the calendar month (everyone billed on the 1st, first period prorated) or
+the subscription's own start date (anniversary). Time zones add another choice.
+
+**Decision.** Anniversary billing: a period starts on the subscription's anchor day (its start's day of
+month) at the start's time of day, all in UTC. When the anchor day does not exist in a month, it clamps to
+the last day (Jan 31 -> Feb 28 -> Mar 31). Periods are half-open `[from, to)`.
+
+**Consequences.** No partial first period, which keeps proration only for real plan changes. Close jobs are
+spread over the month instead of all on the 1st. UTC avoids daylight-saving gaps and double hours, at the cost
+of a boundary that may fall in the evening of the customer's local day - acceptable for a single-seller,
+API-billing product. Clamping must be tested at month ends, in leap years and at year rollover
+(`BillingCalendarTest`).
