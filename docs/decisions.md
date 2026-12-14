@@ -88,3 +88,34 @@ Invoicing derives "late" (event in a period that has an invoice) and reconciliat
 **Consequences.** Ingestion stays fast and depends only on lookups (customer exists, meter exists). A flag can
 never go stale: if a plan change later makes an event billable, the next read sees it. The cost is a join in
 the readers, which the `(customer_id, meter_code, occurred_at)` index serves.
+
+## ADR-7: Tiers restart per segment
+
+**Context.** A plan change mid-period splits the period into segments, each priced by its own plan version.
+Graduated tiers could either start from zero in each segment, or continue counting from where the previous
+segment stopped ("tiers continue across the period").
+
+**Decision.** Tiers restart in every segment. Each segment is rated on its own usage against its own plan
+version's tiers.
+
+**Consequences.** Each segment's lines depend only on that segment, so rating stays a simple pure function,
+lines can be explained on their own, and re-rating one corrected version touches only its segments. Continuing
+tiers would need a rule for two different tier tables (which tier does unit 12,001 of the new plan land in?).
+The cost: a customer who changes plan mid-period may pay more for the free or expensive first tier twice
+(12,000 + 12,000 calls on `pro` = 2000¢ instead of 1600¢ for one 24,000-call line). This is documented to
+customers and covered by `RatingEngineTest.tiersRestartPerSegment`.
+
+## ADR-8: Flat fee in arrears, prorated by seconds
+
+**Context.** A plan's recurring fee can be charged at the start of a period (in advance) or at its close
+(in arrears), and a segment shorter than the period needs a share of it.
+
+**Decision.** Flat fees are billed in arrears, on the period's invoice, together with the usage of the same
+period. A segment pays `divRoundHalfAway(feeCents x segmentSeconds, periodSeconds)`, with the fee first taken
+in whole cents (`microsToMinor`).
+
+**Consequences.** One invoice per period, no credit notes for mid-period cancellations or downgrades, and no
+need to guess next period's plan. Seconds avoid rounding to days: a change at 15:00 is charged to the second.
+Rounding each segment once means N segments can differ from the full fee by up to N - 1 cents in total
+(property-tested). Months of different length make a day worth different amounts; that is the anniversary
+period, not a calendar-day price.
