@@ -44,6 +44,8 @@ erDiagram
   CUSTOMERS ||--o{ SUBSCRIPTIONS : has
   SUBSCRIPTIONS ||--|{ SUBSCRIPTION_SEGMENTS : "split into"
   PLAN_VERSIONS ||--o{ SUBSCRIPTION_SEGMENTS : "priced by"
+  CUSTOMERS ||--o{ USAGE_EVENTS : sends
+  METERS ||--o{ USAGE_EVENTS : measures
 
   METERS { bigint id PK
     varchar code UK
@@ -85,6 +87,14 @@ erDiagram
     bigint plan_version_id FK
     timestamptz from_at
     timestamptz to_at "null = open" }
+  USAGE_EVENTS { bigint id PK
+    bigint customer_id FK "unique with event_id"
+    varchar event_id
+    varchar meter_code FK
+    bigint quantity ">= 0"
+    timestamptz occurred_at
+    timestamptz received_at
+    char payload_hash "sha-256" }
 ```
 
 ## Security
@@ -92,7 +102,7 @@ erDiagram
 | Path | Access |
 |---|---|
 | `/actuator/health`, `/v3/api-docs/**`, `/swagger-ui/**` | public |
-| `/v1/events/**` | seller API key (added with ingestion; open until then) |
+| `/v1/events/**` | seller API key in `X-Api-Key` (`ApiKeyFilter`, constant-time compare; 401 `invalid_api_key`) |
 | `GET /v1/**` | `VIEWER` or `ADMIN` (HTTP Basic) |
 | other `/v1/**` | `ADMIN` |
 

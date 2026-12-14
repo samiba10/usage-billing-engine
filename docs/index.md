@@ -18,3 +18,4 @@ make up       # PostgreSQL + app -> http://localhost:8080/swagger-ui.html
 ```
 
 Dev users: `admin` / `admin-dev-password` (read and write), `viewer` / `viewer-dev-password` (read only).
+Usage events: `POST /v1/events` with `X-Api-Key: dev-ingestion-key` (dev only).
