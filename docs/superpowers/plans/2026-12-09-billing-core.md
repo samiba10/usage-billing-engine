@@ -10,7 +10,7 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-09-usage-billing-engine-design.md`
 
-**Out of this plan (Plan 2, written after this one ships):** React dashboard, simulator, k6 benchmarks, Railway deploy, demo video, case-study README.
+**Out of this plan (Plan 2: `docs/superpowers/plans/2026-12-14-dashboard-simulator-deploy.md`):** React dashboard, simulator, k6 benchmarks, Railway deploy, demo video, case-study README.
 
 ## Global Constraints
 
