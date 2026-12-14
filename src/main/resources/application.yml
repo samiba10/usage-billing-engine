@@ -24,6 +24,10 @@ billing:
     # Seller API key for /v1/events (header X-Api-Key). Dev default; set INGESTION_API_KEY for any real deploy.
     api-key: ${INGESTION_API_KEY:dev-ingestion-key}
     future-tolerance: PT5M
+  invoicing:
+    # Late events are billed on the period's invoice while end + grace has not passed (ADR-9).
+    grace: PT24H
+    close-interval: PT1M
   # Dev-only dashboard users (HTTP Basic). Passwords are in the README; change them for any real deploy.
   users:
     - username: admin

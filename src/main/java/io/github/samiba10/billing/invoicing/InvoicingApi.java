@@ -1,0 +1,33 @@
+package io.github.samiba10.billing.invoicing;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
+
+/** Billing periods and finalized documents. Unknown ids throw a 404 {@code DomainException}. */
+public interface InvoicingApi {
+
+  /**
+   * Finalizes the period in one transaction: rates it, takes the next document number, stores the invoice
+   * and opens the next period. Idempotent: an INVOICED period returns its existing invoice.
+   *
+   * @throws io.github.samiba10.billing.shared.DomainException 409 {@code grace_not_elapsed} if
+   *     {@code to + grace} is still in the future
+   */
+  InvoiceView finalizePeriod(long periodId);
+
+  /** Finalizes every OPEN period with {@code to + grace <= now}, each in its own transaction; returns how many. */
+  int closeDue(Instant now);
+
+  /** What the customer's open period would bill if it closed now with the usage so far. Not stored. */
+  InvoiceView upcoming(long customerId);
+
+  /** Every document (invoice, then adjustments) of the period, in number order. */
+  List<InvoiceView> documentsForPeriod(long periodId);
+
+  /** Ids of all INVOICED periods, ascending. */
+  List<Long> invoicedPeriodIds();
+
+  /** The subscription's OPEN period, if it has one. */
+  Optional<PeriodRef> openPeriod(long subscriptionId);
+}

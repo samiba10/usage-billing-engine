@@ -40,6 +40,15 @@ Omitted instants mean now. Rules: [Customers, subscriptions and billing periods]
 
 Statuses and reasons: [Ingestion](ingestion.md).
 
+## Invoices and periods
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/invoices?customerId=` | - | 200 documents of the customer, in number order | 404 `customer_not_found` |
+| `GET` | `/invoices/{number}` | - | 200 document with lines | 404 `invoice_not_found` |
+| `GET` | `/customers/{id}/invoices/upcoming` | - | 200 the open period rated now (`number`, `finalizedAt` null; `id` 0) | 404 `customer_not_found` / `no_open_period`, 422 `amount_overflow` |
+| `POST` | `/periods/{id}/finalize` | - | 200 the invoice (the existing one if already finalized) | 404 `period_not_found`, 409 `grace_not_elapsed`, 422 `amount_overflow` |
+
 ## Common errors
 
 | Status | Code | When |

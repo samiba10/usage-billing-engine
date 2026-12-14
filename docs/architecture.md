@@ -46,6 +46,12 @@ erDiagram
   PLAN_VERSIONS ||--o{ SUBSCRIPTION_SEGMENTS : "priced by"
   CUSTOMERS ||--o{ USAGE_EVENTS : sends
   METERS ||--o{ USAGE_EVENTS : measures
+  SUBSCRIPTIONS ||--o{ BILLING_PERIODS : "billed in"
+  BILLING_PERIODS ||--o{ DOCUMENTS : "finalized as"
+  DOCUMENTS ||--|{ DOCUMENT_LINES : has
+  SUBSCRIPTION_SEGMENTS ||--o{ DOCUMENT_LINES : "priced in"
+  PRICES ||--o{ DOCUMENT_LINES : "priced by"
+  DOCUMENTS ||--|| RATING_RUNS : "computed by"
 
   METERS { bigint id PK
     varchar code UK
@@ -95,7 +101,40 @@ erDiagram
     timestamptz occurred_at
     timestamptz received_at
     char payload_hash "sha-256" }
+  BILLING_PERIODS { bigint id PK
+    bigint subscription_id FK "unique with period_from"
+    bigint customer_id FK
+    timestamptz period_from
+    timestamptz period_to
+    varchar state "OPEN | INVOICED"
+    timestamptz finalized_at }
+  DOCUMENTS { bigint id PK
+    varchar number UK "INV-000001, gapless"
+    varchar type "INVOICE | ADJUSTMENT"
+    bigint period_id FK "one INVOICE per period"
+    bigint customer_id FK
+    bigint total_minor
+    timestamptz finalized_at
+    char inputs_hash "sha-256" }
+  DOCUMENT_LINES { bigint id PK
+    bigint document_id FK
+    int line_no
+    bigint segment_id FK
+    bigint price_id FK
+    bigint quantity
+    bigint amount_minor
+    text explanation }
+  RATING_RUNS { bigint id PK
+    bigint period_id FK
+    bigint document_id FK
+    char inputs_hash
+    bigint event_count
+    jsonb totals_json }
+  DOCUMENT_SEQUENCE { int id PK "always 1"
+    bigint next_value }
 ```
+
+`documents` and `document_lines` are insert-only: a trigger refuses `UPDATE` and `DELETE`.
 
 ## Security
 
