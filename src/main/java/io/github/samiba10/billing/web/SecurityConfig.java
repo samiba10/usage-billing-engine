@@ -16,7 +16,12 @@ import org.springframework.security.web.SecurityFilterChain;
 
 /**
  * HTTP Basic for the dashboard API: GET needs VIEWER or ADMIN, every other call ADMIN.
- * {@code /v1/events/**} is open here; Task 5 puts the seller API key filter in front of it.
+ * {@code /v1/events/**} is open here; the seller API key filter guards it.
+ *
+ * <p>The dashboard itself (index.html, assets, client-side routes) is public: it holds no data and
+ * asks {@code /v1/me} to sign in. Calls marked {@code X-Requested-With: XMLHttpRequest} get a plain
+ * 401 without {@code WWW-Authenticate} (Spring Security's {@code httpBasic()} default, pinned by
+ * {@code MeControllerTest}), so the browser never shows its own login box; curl still gets the challenge.
  */
 @Configuration(proxyBeanMethods = false)
 public class SecurityConfig {
@@ -31,6 +36,9 @@ public class SecurityConfig {
             .requestMatchers("/v1/events/**").permitAll()
             .requestMatchers(HttpMethod.GET, "/v1/**").hasAnyRole("VIEWER", "ADMIN")
             .requestMatchers("/v1/**").hasRole("ADMIN")
+            .requestMatchers("/actuator/**").authenticated()
+            // The SPA: index.html, /assets/** and every client-side route (SpaForwardingController).
+            .requestMatchers(HttpMethod.GET, "/**").permitAll()
             .anyRequest().authenticated())
         .httpBasic(withDefaults())
         .build();

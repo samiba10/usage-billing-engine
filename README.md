@@ -7,7 +7,8 @@ no event counted twice, versioned prices that can be corrected and re-rated, pro
 changes, gapless invoice numbers, and a reconciliation report that proves usage = invoiced.
 
 **Status:** in progress since Dec 2026. The billing core (Plan 1) is complete; a dashboard, simulator and
-deploy come next (see [the changelog](docs/changelog.md) and [the plan](docs/superpowers/plans/2026-12-09-billing-core.md)).
+deploy are being built now (see [the changelog](docs/changelog.md) and
+[Plan 2](docs/superpowers/plans/2026-12-14-dashboard-simulator-deploy.md)).
 
 ## What works so far
 
@@ -22,16 +23,19 @@ deploy come next (see [the changelog](docs/changelog.md) and [the plan](docs/sup
   (`INV-000001`, proven under concurrency); an upcoming-invoice preview; finalized documents are immutable.
 - **Re-rating**: late events and price corrections are billed as adjustment documents, never by editing.
 - **Reconciliation**: a nightly report per period and meter - `OK`, `MISMATCH` or `UNBILLED`.
-- **Proof**: 142 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
+- **Dashboard** (foundation): a React app served by the app at http://localhost:8080 - sign in with the
+  users below, role-aware layout; screens come next ([Dashboard](docs/dashboard.md)).
+- **Proof**: 145 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
 ## Run it
 
-Needs Java 21, Maven 3.9+ and Docker.
+Needs Java 21, Maven 3.9+ and Docker (Node 22 for dashboard development).
 
 ```bash
 make test     # all tests + coverage (Testcontainers starts PostgreSQL 16)
-make up       # PostgreSQL + app in Docker -> http://localhost:8080
+make up       # PostgreSQL + app in Docker -> http://localhost:8080 (dashboard + API)
+make ui       # dashboard dev server with hot reload -> http://localhost:5173
 make down
 make docs     # docs site on http://localhost:8000
 ```
@@ -54,5 +58,6 @@ Usage events: `POST /v1/events` with header `X-Api-Key: dev-ingestion-key` (dev 
 - [Architecture](docs/architecture.md) and [decisions (ADRs)](docs/decisions.md)
 - Features: [money](docs/money.md), [catalog](docs/catalog.md), [billing periods](docs/billing-periods.md),
   [ingestion](docs/ingestion.md), [usage](docs/usage.md), [rating](docs/rating.md),
-  [invoicing](docs/invoicing.md), [re-rating](docs/rerating.md), [reconciliation](docs/reconciliation.md)
+  [invoicing](docs/invoicing.md), [re-rating](docs/rerating.md), [reconciliation](docs/reconciliation.md),
+  [dashboard](docs/dashboard.md)
 - [API](docs/api.md), [testing](docs/testing.md), [changelog](docs/changelog.md)

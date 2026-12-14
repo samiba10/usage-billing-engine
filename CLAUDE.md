@@ -5,6 +5,7 @@ counted twice, versioned prices that can be corrected and re-rated, prorated mid
 a reconciliation report that proves usage = invoiced. Portfolio project, owner: Sami (GitHub `samiba10`).
 Design: `docs/superpowers/specs/2026-12-09-usage-billing-engine-design.md`.
 Plan 1 (billing core): `docs/superpowers/plans/2026-12-09-billing-core.md`.
+Plan 2 (dashboard, simulator, benchmarks, deploy): `docs/superpowers/plans/2026-12-14-dashboard-simulator-deploy.md`.
 Built in the open from Dec 2026. Dates stay truthful: no backdating, no history rewriting.
 
 ## Working with Sami
@@ -16,6 +17,8 @@ Built in the open from Dec 2026. Dates stay truthful: no backdating, no history 
 Java 21, Spring Boot 4.0.9, Spring Modulith 2.0.x (BOM), Spring Data JPA + `JdbcClient` for aggregation
 SQL, Flyway, PostgreSQL 16, Spring Security, springdoc-openapi 3.0.0, JUnit 5, Testcontainers
 (`@ServiceConnection`), jqwik 1.9.x, JaCoCo 0.8.12, Docker Compose, GitHub Actions, MkDocs Material.
+Dashboard (`frontend/`): React 18, TypeScript `strict`, Vite, Tailwind CSS 4, React Router 7, Vitest + Testing
+Library; served by the app from `classpath:/static` (ADR-12).
 
 ## Modules
 One Spring Boot app, base package `io.github.samiba10.billing`. Each module's public API is its top-level
@@ -33,7 +36,7 @@ react to each other through Spring application events (`@ApplicationModuleListen
 | `rating` | the pure pricing engine, no I/O | none (inputs passed in) |
 | `invoicing` | periods, close, finalize, document numbers, adjustments, re-rating | `customers`, `usage`, `rating` |
 | `reconciliation` | usage vs invoiced reports | `usage`, `invoicing` |
-| `web` | security config, OpenAPI config | all public module APIs |
+| `web` | security config, OpenAPI config, `/v1/me`, SPA forwarding | all public module APIs |
 
 ## Commands
 ```bash
@@ -42,6 +45,8 @@ mvn -B -ntp -Dtest=<Class> test          # one test class
 docker compose up --build -d             # Postgres + app on :8080
 make test / make up / make down          # same, through the Makefile
 make docs                                # docs site on :8000 (or: mkdocs serve)
+make ui                                  # dashboard dev server on :5173, proxies /v1 to :8080
+cd frontend && npm run typecheck && npm test && npm run build   # dashboard checks (CI job `frontend`)
 ```
 Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
 Ingestion: `X-Api-Key: dev-ingestion-key`. Tests control time with `MutableClock` (`@Import(TestClockConfig.class)`).

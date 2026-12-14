@@ -4,6 +4,14 @@ Base path `/v1`. HTTP Basic: `GET` needs `VIEWER` or `ADMIN`, everything else `A
 which takes the seller API key in `X-Api-Key` instead. Full schema:
 `/v3/api-docs`, UI: `/swagger-ui.html`. Errors: `{"code", "message", "timestamp"}`.
 
+## Session
+
+| Method | Path | Success | Errors |
+|---|---|---|---|
+| `GET` | `/me` | 200 `{username, role}` (`ADMIN` or `VIEWER`) | 401 |
+
+Used by the dashboard to sign in ([Dashboard](dashboard.md)).
+
 ## Catalog
 
 | Method | Path | Success | Errors |
@@ -65,7 +73,7 @@ Rules: [Reconciliation](reconciliation.md).
 | Status | Code | When |
 |---|---|---|
 | 400 | `validation_failed` | missing field, malformed JSON, unknown enum value (in a body or a query parameter) |
-| 401 | - | no or wrong credentials |
+| 401 | - | no or wrong credentials (no `WWW-Authenticate` header when the request has `X-Requested-With: XMLHttpRequest`) |
 | 403 | - | `VIEWER` calling a write endpoint |
 | 405 | - | method not supported (e.g. `PUT` on a plan version) |
 | 422 | `amount_overflow` | money arithmetic would overflow a 64-bit integer |

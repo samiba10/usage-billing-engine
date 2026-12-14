@@ -1,7 +1,8 @@
 # Testing
 
-All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 10, before the PR):
-**142 tests, 0 failures, 0 skipped**, about 1.5 minutes including Docker start-up.
+All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 11, before the PR):
+**145 tests, 0 failures, 0 skipped**, about 2 minutes including Docker start-up. The dashboard has its own
+suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom), **15 tests, 0 failures** in the same run.
 
 ## How
 
@@ -23,6 +24,7 @@ All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14
 |---|---|---|
 | App | `ApplicationSmokeTest` (health, auth, roles, OpenAPI) | 6 |
 | App | `ModularityTest` | 1 |
+| Web | `MeControllerTest` (roles, no Basic challenge for the dashboard), `SpaHostingTest` (deep links) | 2 + 1 |
 | App | `EndToEndBillingTest` (3 customers, 2 months, duplicates, late events, plan change, cancel) | 1 |
 | Shared | `MoneyTest`, `HashingTest`, `GlobalExceptionHandlerTest` | 7 + 1 + 3 |
 | Catalog | `PlanValidatorTest`, `CatalogApiTest`, `CatalogControllerTest` | 14 + 8 + 8 |
@@ -32,7 +34,7 @@ All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14
 | Rating | `RatingEngineTest`, `RatingPropertiesTest` (5 properties x 1,000 tries) | 18 + 5 |
 | Invoicing | `FinalizerTest`, `UpcomingInvoiceTest`, `ConcurrentFinalizeTest`, `RerateTest`, `SchedulingTest`, `RerateJobTest` | 10 + 4 + 2 + 3 + 1 + 1 |
 | Reconciliation | `ReconciliationTest`, `ReconciliationJobTest` | 6 + 1 |
-| **Total** | | **142** |
+| **Total** | | **145** |
 
 ## Coverage (JaCoCo, lines)
 
@@ -46,7 +48,16 @@ All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14
 | `rating` | 97.6% (83 / 85) |
 | `invoicing` | 100.0% (342 / 342) |
 | `reconciliation` | 98.2% (110 / 112) |
-| `web` | 100.0% (30 / 30) |
-| **Total** | **97.0% (1,095 / 1,129)** |
+| `web` | 100.0% (43 / 43) |
+| **Total** | **97.0% (1,108 / 1,142)** |
+
+## Dashboard tests (Vitest)
+
+| File | What | Tests |
+|---|---|---|
+| `src/api/client.test.ts` | Basic + XHR headers, API error -> `ApiError`, non-JSON -> `unknown`, 204 | 4 |
+| `src/auth/AuthContext.test.tsx` | login via `/v1/me`, wrong password, logout, viewer role, refresh | 5 |
+| `src/App.test.tsx` | redirect to login and back, inline wrong password, deep link, sign out, `AdminOnly` | 6 |
+| **Total** | | **15** |
 
 The report is at `target/site/jacoco/index.html` after `mvn verify` (`make test`).
