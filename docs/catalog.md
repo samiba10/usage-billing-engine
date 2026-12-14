@@ -51,6 +51,8 @@ A version is rejected with `400 invalid_plan` (the broken rule in `message`) unl
 
 ## Versions, locking and corrections
 
+- `GET /v1/plans` lists every plan by code with its number of versions (corrections included).
+  `GET /v1/segments?planVersionId=` shows which subscriptions a version bills, before it is corrected.
 - `POST /v1/plans/{code}/versions` creates the next version number (1, 2, ...). Numbers are taken under a
   row lock on the plan, so concurrent requests never collide.
 - A version is **locked** when a subscription starts using it (`CatalogApi.lock`, from the customers module).

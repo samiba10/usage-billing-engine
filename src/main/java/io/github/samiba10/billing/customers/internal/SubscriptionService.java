@@ -162,6 +162,12 @@ class SubscriptionService implements CustomersApi {
 
   @Override
   @Transactional(readOnly = true)
+  public List<SegmentView> segmentsUsingVersion(long planVersionId) {
+    return segments.usingVersion(planVersionId).stream().map(g -> g.view(g.subscriptionId())).toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public Optional<Long> customerIdByExternalRef(String ref) {
     return customers.idByExternalRef(ref);
   }

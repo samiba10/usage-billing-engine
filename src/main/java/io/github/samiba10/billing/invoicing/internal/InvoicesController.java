@@ -1,5 +1,11 @@
 package io.github.samiba10.billing.invoicing.internal;
 
+import java.time.Clock;
+
+import io.github.samiba10.billing.shared.DomainException;
+
+import io.github.samiba10.billing.invoicing.PeriodRef;
+
 import io.github.samiba10.billing.invoicing.InvoiceView;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
@@ -15,15 +21,56 @@ import org.springframework.web.bind.annotation.RestController;
 class InvoicesController {
 
   private final InvoicingService service;
+  private final Clock clock;
 
-  InvoicesController(InvoicingService service) {
+  InvoicesController(InvoicingService service, Clock clock) {
     this.service = service;
+    this.clock = clock;
   }
 
-  /** A customer's finalized documents, in number order. */
+  /** A job run from the dashboard, the simulator or a benchmark: how many it did and how long it took. */
+  record JobRun(int count, long millis) {}
+
+  /**
+   * With {@code customerId}: that customer's documents, in number order. Without: the newest documents of all
+   * customers, newest first, {@code limit} 1..500 (default 100).
+   */
   @GetMapping("/invoices")
-  List<InvoiceView> list(@RequestParam long customerId) {
-    return service.documentsOfCustomer(customerId);
+  List<InvoiceView> list(@RequestParam(required = false) Long customerId,
+      @RequestParam(defaultValue = "100") int limit) {
+    if (customerId != null) {
+      return service.documentsOfCustomer(customerId);
+    }
+    if (limit < 1 || limit > 500) {
+      throw new DomainException("validation_failed", 400, "limit must be between 1 and 500");
+    }
+    return service.latestDocuments(limit);
+  }
+
+  /** The customer's billing periods, newest first. */
+  @GetMapping("/customers/{id}/periods")
+  List<PeriodRef> periods(@PathVariable long id) {
+    return service.periodsOfCustomer(id);
+  }
+
+  /** Runs the close job now (ADMIN): finalizes every OPEN period whose grace window has passed. */
+  @PostMapping("/periods/close-due")
+  JobRun closeDue() {
+    long start = System.nanoTime();
+    int count = service.closeDue(clock.instant());
+    return new JobRun(count, elapsedMillis(start));
+  }
+
+  /** Runs the re-rate job now (ADMIN): {@code count} = adjustments issued. */
+  @PostMapping("/periods/rerate-due")
+  JobRun rerateDue() {
+    long start = System.nanoTime();
+    int count = service.rerateDue();
+    return new JobRun(count, elapsedMillis(start));
+  }
+
+  private static long elapsedMillis(long startNanos) {
+    return (System.nanoTime() - startNanos) / 1_000_000;
   }
 
   @GetMapping("/invoices/{number}")

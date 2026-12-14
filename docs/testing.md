@@ -1,7 +1,7 @@
 # Testing
 
-All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 11, before the PR):
-**145 tests, 0 failures, 0 skipped**, about 2 minutes including Docker start-up. The dashboard has its own
+All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 12, before the PR):
+**152 tests, 0 failures, 0 skipped**, about 2 minutes including Docker start-up. The dashboard has its own
 suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom), **15 tests, 0 failures** in the same run.
 
 ## How
@@ -27,29 +27,29 @@ suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom), **15 tests, 
 | Web | `MeControllerTest` (roles, no Basic challenge for the dashboard), `SpaHostingTest` (deep links) | 2 + 1 |
 | App | `EndToEndBillingTest` (3 customers, 2 months, duplicates, late events, plan change, cancel) | 1 |
 | Shared | `MoneyTest`, `HashingTest`, `GlobalExceptionHandlerTest` | 7 + 1 + 3 |
-| Catalog | `PlanValidatorTest`, `CatalogApiTest`, `CatalogControllerTest` | 14 + 8 + 8 |
-| Customers | `BillingCalendarTest`, `SubscriptionServiceTest`, `CustomersControllerTest` | 6 + 12 + 1 |
+| Catalog | `PlanValidatorTest`, `CatalogApiTest`, `CatalogControllerTest` | 14 + 8 + 9 |
+| Customers | `BillingCalendarTest`, `SubscriptionServiceTest`, `CustomersControllerTest` | 6 + 12 + 2 |
 | Ingestion | `IngestionServiceTest`, `ConcurrentIngestionTest`, `EventsControllerTest` | 8 + 1 + 5 |
-| Usage | `UsageApiTest` | 9 |
+| Usage | `UsageApiTest`, `UsageControllerTest` | 9 + 1 |
 | Rating | `RatingEngineTest`, `RatingPropertiesTest` (5 properties x 1,000 tries) | 18 + 5 |
-| Invoicing | `FinalizerTest`, `UpcomingInvoiceTest`, `ConcurrentFinalizeTest`, `RerateTest`, `SchedulingTest`, `RerateJobTest` | 10 + 4 + 2 + 3 + 1 + 1 |
+| Invoicing | `FinalizerTest`, `UpcomingInvoiceTest`, `ConcurrentFinalizeTest`, `RerateTest`, `SchedulingTest`, `RerateJobTest`, `InvoiceListTest` (lists, job triggers) | 10 + 4 + 2 + 3 + 1 + 1 + 4 |
 | Reconciliation | `ReconciliationTest`, `ReconciliationJobTest` | 6 + 1 |
-| **Total** | | **145** |
+| **Total** | | **152** |
 
 ## Coverage (JaCoCo, lines)
 
 | Module | Lines covered |
 |---|---|
-| `shared` | 94.6% (35 / 37) |
-| `catalog` | 90.7% (196 / 216) |
-| `customers` | 98.0% (145 / 148) |
+| `shared` | 94.7% (36 / 38) |
+| `catalog` | 91.6% (206 / 225) |
+| `customers` | 98.0% (148 / 151) |
 | `ingestion` | 98.2% (109 / 111) |
-| `usage` | 97.8% (44 / 45) |
+| `usage` | 98.1% (53 / 54) |
 | `rating` | 97.6% (83 / 85) |
-| `invoicing` | 100.0% (342 / 342) |
+| `invoicing` | 100.0% (364 / 364) |
 | `reconciliation` | 98.2% (110 / 112) |
 | `web` | 100.0% (43 / 43) |
-| **Total** | **97.0% (1,108 / 1,142)** |
+| **Total** | **97.2% (1,153 / 1,186)** |
 
 ## Dashboard tests (Vitest)
 

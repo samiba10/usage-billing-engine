@@ -59,6 +59,13 @@ class PeriodRepository {
         .param("customer", customerId).query(PeriodRepository::map).optional();
   }
 
+  /** The customer's periods, newest first. */
+  List<PeriodRef> ofCustomer(long customerId) {
+    return jdbc.sql("select " + COLUMNS + " from billing_periods where customer_id = :customer"
+            + " order by period_from desc, id desc")
+        .param("customer", customerId).query(PeriodRepository::map).list();
+  }
+
   /** OPEN periods that ended at or before {@code endedBy}, oldest first. */
   List<Long> openEndedBy(Instant endedBy) {
     return jdbc.sql("select id from billing_periods where state = 'OPEN' and period_to <= :t order by period_to, id")

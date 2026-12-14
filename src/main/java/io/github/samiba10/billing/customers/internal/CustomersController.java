@@ -1,5 +1,9 @@
 package io.github.samiba10.billing.customers.internal;
 
+import org.springframework.web.bind.annotation.RequestParam;
+
+import io.github.samiba10.billing.customers.SegmentView;
+
 import io.github.samiba10.billing.customers.CustomerView;
 import io.github.samiba10.billing.customers.SubscriptionView;
 import jakarta.validation.Valid;
@@ -33,6 +37,12 @@ class CustomersController {
   CustomersController(SubscriptionService service, Clock clock) {
     this.service = service;
     this.clock = clock;
+  }
+
+  /** Which subscriptions use a plan version: before correcting it, see who it bills. */
+  @GetMapping("/segments")
+  List<SegmentView> segments(@RequestParam long planVersionId) {
+    return service.segmentsUsingVersion(planVersionId);
   }
 
   @PostMapping("/customers")

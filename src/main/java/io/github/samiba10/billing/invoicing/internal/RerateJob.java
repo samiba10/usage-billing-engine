@@ -1,7 +1,5 @@
 package io.github.samiba10.billing.invoicing.internal;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -11,26 +9,14 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(prefix = "billing.invoicing.scheduler", name = "enabled", matchIfMissing = true)
 class RerateJob {
 
-  private static final Logger log = LoggerFactory.getLogger(RerateJob.class);
+  private final InvoicingService invoicing;
 
-  private final RerateService rerate;
-
-  RerateJob(RerateService rerate) {
-    this.rerate = rerate;
+  RerateJob(InvoicingService invoicing) {
+    this.invoicing = invoicing;
   }
 
   @Scheduled(cron = "${billing.invoicing.rerate-cron:0 30 2 * * *}", zone = "UTC")
   int rerateAll() {
-    int issued = 0;
-    for (long id : rerate.periodsNeedingRerate()) {
-      try {
-        if (rerate.rerate(id).isPresent()) {
-          issued++;
-        }
-      } catch (RuntimeException e) {
-        log.error("Could not re-rate billing period {}; retried on the next run", id, e);
-      }
-    }
-    return issued;
+    return invoicing.rerateDue();
   }
 }

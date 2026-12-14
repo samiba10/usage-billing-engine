@@ -1,10 +1,14 @@
 package io.github.samiba10.billing.catalog;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /** What other modules may ask of the catalog. Unknown ids and codes throw a 404 {@code DomainException}. */
 public interface CatalogApi {
+
+  /** Every plan, by code. */
+  List<PlanSummary> plans();
 
   MeterView meter(String code);
 

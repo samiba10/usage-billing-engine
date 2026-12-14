@@ -25,7 +25,7 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
 - **Reconciliation**: a nightly report per period and meter - `OK`, `MISMATCH` or `UNBILLED`.
 - **Dashboard** (foundation): a React app served by the app at http://localhost:8080 - sign in with the
   users below, role-aware layout; screens come next ([Dashboard](docs/dashboard.md)).
-- **Proof**: 145 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
+- **Proof**: 152 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
 ## Run it

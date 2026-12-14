@@ -53,4 +53,50 @@ class CustomersControllerTest {
     assertThat(api.post("admin", "/v1/subscriptions/999999999/plan-changes",
         "{\"planCode\": \"" + plan + "\", \"effectiveAt\": \"2027-03-01T00:00:00Z\"}").code()).isEqualTo("subscription_not_found");
   }
+
+  @Test
+  void segmentsUsingAVersion() {
+    var api = new Api(port);
+    CatalogFixtures.ensureApiCallsMeter(api);
+    String plan = CatalogFixtures.uniquePlanCode("pro");
+    CatalogFixtures.createPlan(api, plan);
+    long v1 = CatalogFixtures.createVersion(api, plan, "2026-12-01T00:00:00Z", PRO_PRICES);
+    long stays = subscribe(api, customer(api), plan);
+    long moves = subscribe(api, customer(api), plan);
+    long v2 = CatalogFixtures.createVersion(api, plan, "2027-01-15T00:00:00Z", PRO_PRICES.replace("49000000", "59000000"));
+    var change = api.post("admin", "/v1/subscriptions/" + moves + "/plan-changes",
+        "{\"planCode\": \"" + plan + "\", \"effectiveAt\": \"2027-01-20T00:00:00Z\"}");
+    assertThat(change.status()).as(change.raw()).isEqualTo(200);
+
+    var onV1 = api.get("viewer", "/v1/segments?planVersionId=" + v1);
+    assertThat(onV1.status()).as(onV1.raw()).isEqualTo(200);
+    assertThat(onV1.json().size()).isEqualTo(2);
+    // open segments first
+    assertThat(onV1.json().get(0).path("subscriptionId").asLong()).isEqualTo(stays);
+    assertThat(onV1.json().get(0).path("to").isNull()).isTrue();
+    assertThat(onV1.json().get(1).path("subscriptionId").asLong()).isEqualTo(moves);
+    assertThat(onV1.json().get(1).path("to").asString()).isEqualTo("2027-01-20T00:00:00Z");
+
+    var onV2 = api.get("viewer", "/v1/segments?planVersionId=" + v2);
+    assertThat(onV2.json().size()).isEqualTo(1);
+    assertThat(onV2.json().get(0).path("subscriptionId").asLong()).isEqualTo(moves);
+    assertThat(onV2.json().get(0).path("planVersionId").asLong()).isEqualTo(v2);
+
+    assertThat(api.get("viewer", "/v1/segments?planVersionId=999999999").json().size()).isZero();
+    assertThat(api.get("viewer", "/v1/segments").code()).isEqualTo("validation_failed");
+  }
+
+  private static long customer(Api api) {
+    var r = api.post("admin", "/v1/customers",
+        "{\"externalRef\": \"cust-" + UUID.randomUUID() + "\", \"name\": \"Seg\"}");
+    assertThat(r.status()).as(r.raw()).isEqualTo(201);
+    return r.json().path("id").asLong();
+  }
+
+  private static long subscribe(Api api, long customerId, String plan) {
+    var r = api.post("admin", "/v1/customers/" + customerId + "/subscriptions",
+        "{\"planCode\": \"" + plan + "\", \"startAt\": \"2027-01-01T00:00:00Z\"}");
+    assertThat(r.status()).as(r.raw()).isEqualTo(201);
+    return r.json().path("id").asLong();
+  }
 }

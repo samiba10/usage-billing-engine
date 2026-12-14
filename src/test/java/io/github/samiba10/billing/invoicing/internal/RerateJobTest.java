@@ -20,7 +20,9 @@ class RerateJobTest {
     when(service.rerate(2L)).thenReturn(Optional.of(mock(InvoiceView.class)));
     when(service.rerate(3L)).thenReturn(Optional.empty());
 
-    assertEquals(1, new RerateJob(service).rerateAll());
+    var invoicing = new InvoicingService(null, null, service, null, null, null, null);
+
+    assertEquals(1, new RerateJob(invoicing).rerateAll());
     verify(service).rerate(3L);
   }
 }

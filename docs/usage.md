@@ -22,6 +22,12 @@ group by meter_code
 
 The index `(customer_id, meter_code, occurred_at)` serves it.
 
+## REST
+
+`GET /v1/customers/{id}/usage?from=&to=` (`VIEWER` or `ADMIN`) returns `UsageTotals` for `[from, to)` over
+the same query billing uses, for the dashboard's usage panel. `from` must be before `to` (else `400
+validation_failed`), and an unknown customer is `404 customer_not_found`.
+
 ## Rules
 
 - Ranges are **half-open**: an event at exactly `from` counts; an event at exactly `to` belongs to the next

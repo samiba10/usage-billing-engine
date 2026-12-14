@@ -21,6 +21,8 @@ flowchart LR
   ingestion -->|validate| customers
   ingestion -->|validate| catalog
   usage -->|read events| ingestion
+  usage -->|meter aggregation| catalog
+  usage -->|customer exists| customers
   invoicing --> customers
   invoicing --> usage
   invoicing --> rating

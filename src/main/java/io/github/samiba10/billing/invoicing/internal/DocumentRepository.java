@@ -101,6 +101,12 @@ class DocumentRepository {
     return many("customer_id = :v", customerId);
   }
 
+  /** Newest number first. */
+  List<InvoiceView> latest(int limit) {
+    return jdbc.sql("select " + COLUMNS + " from documents order by length(number) desc, number desc limit :limit")
+        .param("limit", limit).query(DocumentRepository::header).list().stream().map(this::withLines).toList();
+  }
+
   private Optional<InvoiceView> one(String where, Object value) {
     return jdbc.sql("select " + COLUMNS + " from documents where " + where)
         .param("v", value).query(DocumentRepository::header).optional().map(this::withLines);
