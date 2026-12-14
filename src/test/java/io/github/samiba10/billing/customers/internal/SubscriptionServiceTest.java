@@ -24,6 +24,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.event.ApplicationEvents;
 import org.springframework.test.context.event.RecordApplicationEvents;
@@ -39,6 +40,7 @@ class SubscriptionServiceTest {
     static volatile Instant openPeriodStart;
 
     @Bean
+    @Primary // wins over invoicing's real lookup: these tests drive the open period start by hand
     OpenPeriodLookup openPeriodLookup() {
       return subscriptionId -> Optional.ofNullable(openPeriodStart);
     }

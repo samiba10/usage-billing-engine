@@ -39,8 +39,8 @@ begins at its `to`.
 | Cancel at `T` | same time rules as a plan change; the last segment ends at `T` | as above |
 
 The open period start comes from `OpenPeriodLookup`, an interface owned by `customers` and implemented by
-`invoicing` (Task 8), so the modules do not depend on each other in a cycle. Until `invoicing` exists, no
-implementation is registered and only the segment rule applies.
+`invoicing`, so the modules do not depend on each other in a cycle. How periods open, close and become
+invoices: [Invoicing](invoicing.md).
 
 A new plan version does not move existing subscribers by itself: they stay on their version until a plan
 change. Corrections are different - billing always follows a version's correction chain.

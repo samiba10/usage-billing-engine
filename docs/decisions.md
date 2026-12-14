@@ -119,3 +119,33 @@ need to guess next period's plan. Seconds avoid rounding to days: a change at 15
 Rounding each segment once means N segments can differ from the full fee by up to N - 1 cents in total
 (property-tested). Months of different length make a day worth different amounts; that is the anniversary
 period, not a calendar-day price.
+
+## ADR-9: Grace window before close
+
+**Context.** Usage events arrive late: a seller batches them, a network retries. If a period is invoiced the
+moment it ends, every late event needs a correction document afterwards.
+
+**Decision.** A period is finalized only once `to + grace` has passed (`billing.invoicing.grace`, default
+`PT24H`). The close job runs every minute and picks up due periods; a manual finalize before then is refused
+with `409 grace_not_elapsed`.
+
+**Consequences.** Events up to a day late are billed on the period's own invoice, with no adjustment. The
+invoice appears a day after the period ends - normal for usage billing. Events later than the grace window are
+still counted: re-rating (Task 9) bills them on an adjustment document. The window is a trade-off a seller can
+tune; a longer one delays every invoice for everyone.
+
+## ADR-10: Gapless numbers from a locked row
+
+**Context.** Invoice numbers must have no gaps and no repeats (an auditor reads a gap as a deleted invoice).
+A PostgreSQL sequence is fast but not transactional: a rolled-back finalization burns its number.
+
+**Decision.** One table `document_sequence` with one row. Inside the finalizing transaction,
+`update document_sequence set next_value = next_value + 1 where id = 1 returning next_value - 1` takes the
+number; the row stays locked until commit, so a rollback gives the number back. Invoices and adjustments share
+the sequence (`INV-%06d`). The period row is locked first (`SELECT ... FOR UPDATE`), the sequence row second,
+always in that order, so finalizations cannot deadlock.
+
+**Consequences.** Numbering is serialized: finalizations commit one at a time while they hold the row. That
+costs throughput, but a close run handles each period in milliseconds and runs in the background, so it is
+acceptable for this scale. Proven by `ConcurrentFinalizeTest` (20 periods, 4 threads, `INV-000001..000020`) and
+by `FinalizerTest` (a failed finalization takes no number).

@@ -29,6 +29,7 @@ nav:
   - Ingestion: ingestion.md
   - Usage totals: usage.md
   - Rating: rating.md
+  - Invoicing: invoicing.md
   - API: api.md
   - Decisions: decisions.md
   - Changelog: changelog.md
