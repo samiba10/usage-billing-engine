@@ -24,5 +24,7 @@ nav:
   - Home: index.md
   - Architecture: architecture.md
   - Money: money.md
+  - Catalog: catalog.md
+  - API: api.md
   - Decisions: decisions.md
   - Changelog: changelog.md

@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.stream.Collectors;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -37,6 +38,12 @@ public class GlobalExceptionHandler {
             .map(f -> f.getField() + ": " + f.getDefaultMessage())
             .collect(Collectors.joining("; "));
     return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", message);
+  }
+
+  /** Malformed JSON, or a value of the wrong type (e.g. an unknown enum constant). */
+  @ExceptionHandler(HttpMessageNotReadableException.class)
+  public ResponseEntity<ApiError> unreadableBody(HttpMessageNotReadableException e) {
+    return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", "Request body is not valid JSON for this endpoint");
   }
 
   @ExceptionHandler(ConstraintViolationException.class)
