@@ -124,6 +124,20 @@ class CatalogApiTest {
   }
 
   @Test
+  void versionEffectiveAtPicksTheVersionInForceAtThatInstant() {
+    long v2 = CatalogFixtures.createVersion(api, plan, "2027-01-01T00:00:00Z", PRO_PRICES);
+    assertThat(catalog.versionEffectiveAt(plan, Instant.parse("2026-12-15T00:00:00Z"))).map(PlanVersionView::id).contains(v1);
+    assertThat(catalog.versionEffectiveAt(plan, Instant.parse("2027-01-01T00:00:00Z"))).map(PlanVersionView::id).contains(v2);
+    assertThat(catalog.versionEffectiveAt(plan, Instant.parse("2026-11-30T23:59:59Z"))).isEmpty();
+    // once v1 is corrected, a new subscription in v1's time gets the correction directly
+    catalog.lock(v1);
+    var correction = api.post("admin", "/v1/plans/" + plan + "/versions/1/corrections", "{\"prices\": " + CORRECTED_PRICES + "}");
+    long v3 = correction.json().path("id").asLong();
+    assertThat(catalog.versionEffectiveAt(plan, Instant.parse("2026-12-15T00:00:00Z"))).map(PlanVersionView::id).contains(v3);
+    assertThat(catalog.versionEffectiveAt(plan, Instant.parse("2027-01-15T00:00:00Z"))).map(PlanVersionView::id).contains(v2);
+  }
+
+  @Test
   void viewerCannotChangeTheCatalog() {
     assertThat(api.post("viewer", "/v1/plans", "{\"code\": \"x\", \"name\": \"X\"}").status()).isEqualTo(403);
     assertThat(api.post("viewer", "/v1/meters", "{\"code\": \"x\", \"unit\": \"u\", \"aggregation\": \"SUM\"}").status())

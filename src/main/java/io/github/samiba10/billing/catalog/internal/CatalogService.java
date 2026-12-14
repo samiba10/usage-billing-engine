@@ -151,6 +151,13 @@ class CatalogService implements CatalogApi {
 
   @Override
   @Transactional(readOnly = true)
+  public Optional<PlanVersionView> versionEffectiveAt(String planCode, Instant at) {
+    var plan = plans.findByCode(planCode).orElseThrow(() -> planNotFound(planCode));
+    return versions.inEffectAt(plan, at).map(PlanVersionEntity::view);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public PlanVersionView latest(String planCode) {
     var plan = plans.findByCode(planCode).orElseThrow(() -> planNotFound(planCode));
     return versions.latestUncorrected(plan)

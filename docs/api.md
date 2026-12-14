@@ -17,6 +17,19 @@ Base path `/v1`. HTTP Basic: `GET` needs `VIEWER` or `ADMIN`, everything else `A
 
 Request and response shapes: [Catalog](catalog.md).
 
+## Customers and subscriptions
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST` | `/customers` | `{externalRef, name}` | 201 customer | 400, 409 `customer_exists` |
+| `GET` | `/customers` | - | 200 list | - |
+| `GET` | `/customers/{id}` | - | 200 customer + subscriptions with segments | 404 `customer_not_found` |
+| `POST` | `/customers/{id}/subscriptions` | `{planCode, startAt?}` | 201 subscription | 404, 409 `subscription_exists`, 422 `no_version_in_effect` |
+| `POST` | `/subscriptions/{id}/plan-changes` | `{planCode, effectiveAt?}` | 200 subscription | 404, 409 `subscription_cancelled`, 422 `invalid_change_time` / `change_in_closed_period` / `same_plan_version` / `no_version_in_effect` |
+| `POST` | `/subscriptions/{id}/cancel` | `{at?}` | 200 subscription | 404, 409 `subscription_cancelled`, 422 `invalid_change_time` / `change_in_closed_period` |
+
+Omitted instants mean now. Rules: [Customers, subscriptions and billing periods](billing-periods.md).
+
 ## Common errors
 
 | Status | Code | When |
