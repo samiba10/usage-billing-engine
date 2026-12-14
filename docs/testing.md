@@ -1,8 +1,9 @@
 # Testing
 
-All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 12, before the PR):
-**152 tests, 0 failures, 0 skipped**, about 2 minutes including Docker start-up. The dashboard has its own
-suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom), **15 tests, 0 failures** in the same run.
+Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 12, the last
+backend change, before the PR): **152 tests, 0 failures, 0 skipped**, about 2 minutes including Docker
+start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom),
+**43 tests, 0 failures** on 2026-12-14 (Task 13, before the PR).
 
 ## How
 
@@ -58,6 +59,9 @@ suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom), **15 tests, 
 | `src/api/client.test.ts` | Basic + XHR headers, API error -> `ApiError`, non-JSON -> `unknown`, 204 | 4 |
 | `src/auth/AuthContext.test.tsx` | login via `/v1/me`, wrong password, logout, viewer role, refresh | 5 |
 | `src/App.test.tsx` | redirect to login and back, inline wrong password, deep link, sign out, `AdminOnly` | 6 |
-| **Total** | | **15** |
+| `src/lib/money.test.ts` | `formatCents` / `formatMicros`: credits, sub-cent prices, thousands, exactness limit | 18 |
+| `src/pages/Customers.test.tsx` | one row per customer, filter by ref or name, link, API failure | 4 |
+| `src/pages/Customer.test.tsx` | segments with version labels, usage per meter, upcoming invoice lines and total, periods, no open period, unknown customer | 6 |
+| **Total** | | **43** |
 
 The report is at `target/site/jacoco/index.html` after `mvn verify` (`make test`).

@@ -3,8 +3,8 @@
 A React app for a billing-ops person: customers, invoices, plans, reconciliation and events. It lives in
 `frontend/` and is served by the Spring Boot app itself (ADR-12): one deployable, one origin, no CORS.
 
-Task 11 builds the foundation (login, layout, hosting, routes). The screens come in Tasks 13-16; until then
-each route shows a placeholder.
+Task 11 built the foundation (login, layout, hosting, routes); Task 13 the customer screens. The other
+screens come in Tasks 14-16; until then those routes show a placeholder.
 
 ## Run it
 
@@ -58,6 +58,38 @@ error page, for example) becomes code `unknown`.
 
 Every route except `/login` needs a signed-in user. A signed-out visit to `/invoices/INV-000003` goes to
 `/login` and comes back to the invoice after sign-in.
+
+## Screens
+
+### Customers (`/customers`)
+
+One row per customer: external ref (links to the customer), name and id. The filter box narrows the list by
+ref or name, case-insensitive, in the browser.
+
+### Customer (`/customers/:id`)
+
+| Section | Source | Shows |
+|---|---|---|
+| Subscriptions | `GET /v1/customers/{id}` | each subscription (start, anchor day, cancellation) and its segments: plan version as `pro v2`, from, to or `open` |
+| Current period | `GET /v1/customers/{id}/periods`, `GET /v1/customers/{id}/usage?from=&to=` | usage per meter (SUM or MAX) over the open period, and the event count |
+| Upcoming invoice | `GET /v1/customers/{id}/invoices/upcoming` | each line with quantity, amount and how it was rated (`0-999 x 1000 @ 0µ; ...`), and the total; "No open billing period" when the API says `no_open_period` |
+| Billing periods | `GET /v1/customers/{id}/periods` | every period, newest first, with its state |
+
+Plan version labels come from `GET /v1/plans` and each plan's versions. Until they load, a segment shows
+`version 31`. Every time is shown in UTC, like billing.
+
+## Money in the UI
+
+Amounts arrive as integer cents and prices as integer micro-dollars. `src/lib/money.ts` formats them with
+integer arithmetic and string padding only, with no floating-point division:
+
+| Function | Examples |
+|---|---|
+| `formatCents(cents)` | `-60` -> `-$0.60`, `5` -> `$0.05`, `123456789` -> `$1,234,567.89` |
+| `formatMicros(micros)` | `400` -> `$0.0004`, `1000` -> `$0.001`, `49000000` -> `$49.00` (2 to 6 decimals, as needed) |
+
+Both throw `RangeError` for a value beyond `Number.MAX_SAFE_INTEGER`, the largest integer JavaScript holds
+exactly (about $90 trillion in cents), so an amount is never shown rounded.
 
 ## Hosting
 
