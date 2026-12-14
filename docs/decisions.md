@@ -73,3 +73,18 @@ spread over the month instead of all on the 1st. UTC avoids daylight-saving gaps
 of a boundary that may fall in the evening of the customer's local day - acceptable for a single-seller,
 API-billing product. Clamping must be tested at month ends, in leap years and at year rollover
 (`BillingCalendarTest`).
+
+## ADR-6: Late and unbilled are derived, not stored
+
+**Context.** An event can arrive after its period was invoiced (late), or for a customer with no subscription
+or a meter with no price at `occurredAt` (unbilled). Ingestion could stamp those flags on the row, but to know
+them it would have to ask `invoicing` (is the period closed?) and `customers` / `catalog` at write time -
+and `invoicing` itself reads usage, which would make a module cycle.
+
+**Decision.** `usage_events` stores only what the seller sent, plus `received_at` and the payload hash.
+Invoicing derives "late" (event in a period that has an invoice) and reconciliation derives "unbilled"
+(event outside any priced segment) when they read.
+
+**Consequences.** Ingestion stays fast and depends only on lookups (customer exists, meter exists). A flag can
+never go stale: if a plan change later makes an event billable, the next read sees it. The cost is a join in
+the readers, which the `(customer_id, meter_code, occurred_at)` index serves.

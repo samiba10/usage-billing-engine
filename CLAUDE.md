@@ -44,6 +44,7 @@ make test / make up / make down          # same, through the Makefile
 make docs                                # docs site on :8000 (or: mkdocs serve)
 ```
 Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
+Ingestion: `X-Api-Key: dev-ingestion-key`. Tests control time with `MutableClock` (`@Import(TestClockConfig.class)`).
 
 ## Rules that must not break
 - Money: `BIGINT` minor units (cents). Unit prices: `BIGINT` micro-dollars (1 USD = 1,000,000; 1 cent = 10,000 micros).

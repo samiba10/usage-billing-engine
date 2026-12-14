@@ -1,6 +1,7 @@
 # API
 
-Base path `/v1`. HTTP Basic: `GET` needs `VIEWER` or `ADMIN`, everything else `ADMIN`. Full schema:
+Base path `/v1`. HTTP Basic: `GET` needs `VIEWER` or `ADMIN`, everything else `ADMIN` - except `/v1/events`,
+which takes the seller API key in `X-Api-Key` instead. Full schema:
 `/v3/api-docs`, UI: `/swagger-ui.html`. Errors: `{"code", "message", "timestamp"}`.
 
 ## Catalog
@@ -29,6 +30,15 @@ Request and response shapes: [Catalog](catalog.md).
 | `POST` | `/subscriptions/{id}/cancel` | `{at?}` | 200 subscription | 404, 409 `subscription_cancelled`, 422 `invalid_change_time` / `change_in_closed_period` |
 
 Omitted instants mean now. Rules: [Customers, subscriptions and billing periods](billing-periods.md).
+
+## Usage events (API key)
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| `POST` | `/events` | `{events: [{eventId, customerRef, meterCode, quantity, occurredAt}, ...]}` (1..1,000) | 200 `{results: [{eventId, status, reason}]}` in input order | 400 `batch_size` / `validation_failed`, 401 `invalid_api_key` |
+| `POST` | `/events/one` | one event | 202 `ACCEPTED` / `DUPLICATE` | 409 `CONFLICT`, 422 `REJECTED`, 400, 401 |
+
+Statuses and reasons: [Ingestion](ingestion.md).
 
 ## Common errors
 

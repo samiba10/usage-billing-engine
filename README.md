@@ -30,6 +30,8 @@ Dev users (HTTP Basic, dev only - change them for any real deploy):
 | `admin` | `admin-dev-password` | read and change everything |
 | `viewer` | `viewer-dev-password` | read only (`GET /v1/**`) |
 
+Usage events: `POST /v1/events` with header `X-Api-Key: dev-ingestion-key` (dev only; set `INGESTION_API_KEY`).
+
 ## Docs
 
 - [Design](docs/superpowers/specs/2026-12-09-usage-billing-engine-design.md)
