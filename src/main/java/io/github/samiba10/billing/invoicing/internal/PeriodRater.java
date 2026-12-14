@@ -56,6 +56,7 @@ class PeriodRater {
       var entry = new LinkedHashMap<String, Object>();
       entry.put("segmentId", segment.id());
       entry.put("planVersionId", segment.planVersionId());
+      entry.put("ratedVersionId", plan.id()); // after corrections: what re-rating compares against
       entry.put("from", from.toString());
       entry.put("to", to.toString());
       entry.put("usage", used.byMeter());

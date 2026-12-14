@@ -68,6 +68,19 @@ class DocumentRepository {
         .update();
   }
 
+  /** When the period's latest document was finalized. */
+  Optional<Instant> latestFinalizedAt(long periodId) {
+    return jdbc.sql("select max(finalized_at) from documents where period_id = :p")
+        .param("p", periodId).query((rs, row) -> rs.getTimestamp(1)).optional()
+        .filter(java.util.Objects::nonNull).map(java.sql.Timestamp::toInstant);
+  }
+
+  /** The usage and plan versions the period's latest document was rated with ({@code rating_runs.totals_json}). */
+  Optional<String> latestTotalsJson(long periodId) {
+    return jdbc.sql("select totals_json::text from rating_runs where period_id = :p order by id desc limit 1")
+        .param("p", periodId).query(String.class).optional();
+  }
+
   Optional<InvoiceView> byId(long id) {
     return one("id = :v", id);
   }

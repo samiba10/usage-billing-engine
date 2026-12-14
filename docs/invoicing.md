@@ -64,7 +64,7 @@ same `Finalizer` by hand and answers `409 grace_not_elapsed` before `to + grace`
   short: a customer who leaves after 20 of 31 days pays 20/31 of the fee.
 - A period with no usage is still invoiced (its flat fee, or a zero total).
 - `rating_runs` keeps what the invoice was computed from: the inputs hash, the event count and the usage per
-  segment (`totals_json`). Re-rating (Task 9) compares against it.
+  segment (`totals_json`). [Re-rating](rerating.md) compares against it.
 - `documents` and `document_lines` are insert-only; a database trigger refuses `UPDATE` and `DELETE`.
 
 ## Worked examples
@@ -105,7 +105,8 @@ The numbers come from a one-row table, not a database sequence ([ADR-10](decisio
 |---|---|---|
 | `billing.invoicing.grace` | `PT24H` | late events still land on the period's own invoice until `to + grace` |
 | `billing.invoicing.close-interval` | `PT1M` | delay between close runs |
-| `billing.invoicing.scheduler.enabled` | `true` | the tests turn it off and call `closeDue` themselves |
+| `billing.invoicing.rerate-cron` | `0 30 2 * * *` (UTC) | when the nightly [re-rating](rerating.md) runs |
+| `billing.invoicing.scheduler.enabled` | `true` | both jobs; the tests turn it off and call `closeDue` / `rerate` themselves |
 
 !!! note "Known limit"
     Module events have no persistent publication registry yet: `PeriodOpener` runs right after the
