@@ -166,3 +166,23 @@ its documents in number order, and their totals add up to what the period costs 
 reconciliation report (Task 10) can rely on that. The cost: a customer may get several small documents for one
 period, and credits are negative documents rather than a cleaner re-issued invoice. Voiding and re-issuing was
 rejected because it breaks "a number never changes meaning"; editing in place because it destroys evidence.
+
+## ADR-12: The dashboard is served by the app
+
+**Context.** The React dashboard needs a host. It could be a separate static site (GitHub Pages, a CDN, its
+own Railway service) that calls the API from another origin, or files inside the Spring Boot jar served from
+the same origin as the API.
+
+**Decision.** Same origin. A `node:22` stage in the `Dockerfile` builds `frontend/` and the jar serves the
+result from `classpath:/static`. `SpaForwardingController` forwards client-side routes (paths without a dot,
+outside `/v1`, `/actuator`, `/v3`, `/swagger-ui`, `/assets`, `/error`) to `/index.html`. The dashboard signs
+in with the existing HTTP Basic users through `GET /v1/me` and keeps the credentials in `sessionStorage`.
+Its calls carry `X-Requested-With: XMLHttpRequest`, so a wrong password gets a plain `401` without
+`WWW-Authenticate` (Spring Security's `httpBasic()` default for such requests, pinned by
+`MeControllerTest`).
+
+**Consequences.** One deployable, one URL, no CORS, and no second set of users or tokens. A dashboard
+release is an app release, which is fine for one team. A `make ui` dev server (Vite, proxying `/v1` to
+:8080) keeps hot reload during development. The image build needs Node as well as Maven. Basic credentials
+sit in `sessionStorage` for the tab's life. That is acceptable for a demo with dev users, but a real
+deployment would put sign-in behind an identity provider (OIDC) and session cookies.

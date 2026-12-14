@@ -155,9 +155,14 @@ erDiagram
 | Path | Access |
 |---|---|
 | `/actuator/health`, `/v3/api-docs/**`, `/swagger-ui/**` | public |
+| `GET` on anything else outside `/v1` and `/actuator` (dashboard files and routes, ADR-12) | public |
 | `/v1/events/**` | seller API key in `X-Api-Key` (`ApiKeyFilter`, constant-time compare; 401 `invalid_api_key`) |
 | `GET /v1/**` | `VIEWER` or `ADMIN` (HTTP Basic) |
 | other `/v1/**` | `ADMIN` |
+
+A `401` for a request with `X-Requested-With: XMLHttpRequest` (the dashboard) has no `WWW-Authenticate`
+header, so the browser never shows its own login box; other clients get the Basic challenge
+([Dashboard](dashboard.md)).
 
 Errors use one body: `{"code": "...", "message": "...", "timestamp": "..."}`. Overflow in money
 arithmetic is `422 amount_overflow`; validation errors are `400 validation_failed`.

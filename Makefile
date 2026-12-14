@@ -1,7 +1,7 @@
 # One entry point for every common task.
 MVN := mvn -B -ntp
 
-.PHONY: help test up down logs docs
+.PHONY: help test up down logs docs ui
 
 help:   ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
@@ -18,6 +18,9 @@ down:   ## Stop the stack (keeps data)
 
 logs:   ## Follow the logs
 	docker compose logs -f --tail=50
+
+ui:     ## Dashboard dev server on :5173 (API from `make up` on :8080)
+	cd frontend && npm install && npm run dev
 
 docs:   ## Docs site on :8000
 	pip install -q -r docs/requirements.txt && mkdocs serve -a localhost:8000
