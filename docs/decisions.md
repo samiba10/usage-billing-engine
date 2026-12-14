@@ -39,3 +39,22 @@ aggregations. H2 emulates PostgreSQL only partly, so a green H2 test could hide 
 
 **Consequences.** Tests need Docker (locally and in CI) and take a few seconds longer to start. In
 exchange, they test the SQL that runs in production.
+
+## ADR-4: Price change = new version; correction = linked version
+
+**Context.** Invoices must be reproducible: re-rating a period months later has to find the exact prices
+it was billed with. But prices change, and sometimes a price in use turns out to be wrong.
+
+**Decision.** A plan version is immutable once a subscription uses it (locked). A planned price change is a
+new version with a later `effectiveFrom`. A mistake in a locked version is fixed by a **correction**: a new
+version with the same `effectiveFrom`, linked both ways (`corrects_id`, `corrected_by_id`). Billing follows
+the chain to its last link (`effectiveForBilling`); re-rating then issues adjustment documents for the
+difference. A version can be corrected once; a second fix corrects the correction. Corrections of unlocked
+versions are refused: nothing was billed yet, so a plain new version is the right tool.
+
+**Consequences.** Nothing is ever overwritten, so every invoice can be traced to the prices it used, and a
+correction is visible in the history. The cost is a chain lookup when billing, and a `latest` query that
+skips corrected versions so that a correction of an old version never shadows a later price change.
+
+**Alternative rejected.** Editing prices in place with an audit table: simpler writes, but re-rating would
+have to rebuild old prices from the audit log, and a missed audit row silently breaks reproducibility.

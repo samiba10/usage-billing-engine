@@ -32,6 +32,45 @@ flowchart LR
 `rating` takes all its inputs as arguments and does no I/O. `shared` (money arithmetic, error body,
 clock) is used by every module and is left out of the diagram.
 
+## Data model (ERD)
+
+```mermaid
+erDiagram
+  PLANS ||--o{ PLAN_VERSIONS : has
+  PLAN_VERSIONS ||--o{ PRICES : has
+  PLAN_VERSIONS |o--o| PLAN_VERSIONS : "corrected by"
+  METERS ||--o{ PRICES : "priced by"
+  PRICES ||--o{ PRICE_TIERS : has
+
+  METERS { bigint id PK
+    varchar code UK
+    varchar unit
+    varchar aggregation "SUM | MAX" }
+  PLANS { bigint id PK
+    varchar code UK
+    varchar name }
+  PLAN_VERSIONS { bigint id PK
+    bigint plan_id FK
+    int version "unique per plan"
+    timestamptz effective_from
+    boolean locked
+    bigint corrects_id FK
+    bigint corrected_by_id FK }
+  PRICES { bigint id PK
+    bigint plan_version_id FK
+    int position
+    varchar type "FLAT | PER_UNIT | TIERED | VOLUME | PACKAGE"
+    bigint meter_id FK "null for FLAT"
+    bigint amount_micros
+    bigint package_size }
+  PRICE_TIERS { bigint price_id PK
+    int position PK
+    bigint from_qty
+    bigint to_qty "null = unbounded"
+    bigint unit_price_micros
+    bigint flat_fee_micros }
+```
+
 ## Security
 
 | Path | Access |
