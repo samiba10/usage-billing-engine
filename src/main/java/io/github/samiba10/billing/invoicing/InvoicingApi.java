@@ -28,6 +28,21 @@ public interface InvoicingApi {
   /** Ids of all INVOICED periods, ascending. */
   List<Long> invoicedPeriodIds();
 
+  /**
+   * Re-rates an INVOICED period with today's usage and corrected prices, and bills the difference with what
+   * its documents already billed as one ADJUSTMENT (negative amounts are credits). Existing documents are
+   * never touched. Empty when nothing differs - and then no number is taken.
+   *
+   * @throws io.github.samiba10.billing.shared.DomainException 409 {@code period_not_invoiced} for an OPEN period
+   */
+  Optional<InvoiceView> rerate(long periodId);
+
+  /**
+   * INVOICED periods that may bill differently now: events in the period received after its latest document,
+   * or a segment whose plan version was corrected since it was last rated. Ascending ids.
+   */
+  List<Long> periodsNeedingRerate();
+
   /** The subscription's OPEN period, if it has one. */
   Optional<PeriodRef> openPeriod(long subscriptionId);
 }

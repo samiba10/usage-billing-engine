@@ -131,7 +131,7 @@ with `409 grace_not_elapsed`.
 
 **Consequences.** Events up to a day late are billed on the period's own invoice, with no adjustment. The
 invoice appears a day after the period ends - normal for usage billing. Events later than the grace window are
-still counted: re-rating (Task 9) bills them on an adjustment document. The window is a trade-off a seller can
+still counted: re-rating bills them on an adjustment document (ADR-11). The window is a trade-off a seller can
 tune; a longer one delays every invoice for everyone.
 
 ## ADR-10: Gapless numbers from a locked row
@@ -149,3 +149,20 @@ always in that order, so finalizations cannot deadlock.
 costs throughput, but a close run handles each period in milliseconds and runs in the background, so it is
 acceptable for this scale. Proven by `ConcurrentFinalizeTest` (20 periods, 4 threads, `INV-000001..000020`) and
 by `FinalizerTest` (a failed finalization takes no number).
+
+## ADR-11: Adjustments, not edits
+
+**Context.** After a period is invoiced, two things can change what it should have cost: usage that arrives
+after the grace window, and a correction of a price it used. The invoice could be edited and re-sent, or
+voided and re-issued, or left alone with a separate document for the difference.
+
+**Decision.** Finalized documents are never changed (a database trigger refuses it). Re-rating rates the
+period again and issues one `ADJUSTMENT` document for the difference with everything already billed for the
+period, per segment and meter. It takes the next number from the same gapless sequence. No difference, no
+document and no number.
+
+**Consequences.** Every number ever sent to a customer stays true to what it said; the history of a period is
+its documents in number order, and their totals add up to what the period costs today. Auditors and the
+reconciliation report (Task 10) can rely on that. The cost: a customer may get several small documents for one
+period, and credits are negative documents rather than a cleaner re-issued invoice. Voiding and re-issuing was
+rejected because it breaks "a number never changes meaning"; editing in place because it destroys evidence.

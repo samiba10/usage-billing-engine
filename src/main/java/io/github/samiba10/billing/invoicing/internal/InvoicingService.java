@@ -17,15 +17,17 @@ class InvoicingService implements InvoicingApi {
 
   private final Finalizer finalizer;
   private final PeriodCloser closer;
+  private final RerateService rerate;
   private final PeriodRater rater;
   private final PeriodRepository periods;
   private final DocumentRepository documents;
   private final CustomersApi customers;
 
-  InvoicingService(Finalizer finalizer, PeriodCloser closer, PeriodRater rater, PeriodRepository periods,
+  InvoicingService(Finalizer finalizer, PeriodCloser closer, RerateService rerate, PeriodRater rater, PeriodRepository periods,
       DocumentRepository documents, CustomersApi customers) {
     this.finalizer = finalizer;
     this.closer = closer;
+    this.rerate = rerate;
     this.rater = rater;
     this.periods = periods;
     this.documents = documents;
@@ -64,6 +66,16 @@ class InvoicingService implements InvoicingApi {
   @Transactional(readOnly = true)
   public List<Long> invoicedPeriodIds() {
     return periods.invoicedIds();
+  }
+
+  @Override
+  public Optional<InvoiceView> rerate(long periodId) {
+    return rerate.rerate(periodId);
+  }
+
+  @Override
+  public List<Long> periodsNeedingRerate() {
+    return rerate.periodsNeedingRerate();
   }
 
   @Override

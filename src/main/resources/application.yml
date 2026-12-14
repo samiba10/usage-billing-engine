@@ -28,6 +28,8 @@ billing:
     # Late events are billed on the period's invoice while end + grace has not passed (ADR-9).
     grace: PT24H
     close-interval: PT1M
+    # Nightly re-rating of late events and price corrections (ADR-11), UTC.
+    rerate-cron: "0 30 2 * * *"
   # Dev-only dashboard users (HTTP Basic). Passwords are in the README; change them for any real deploy.
   users:
     - username: admin

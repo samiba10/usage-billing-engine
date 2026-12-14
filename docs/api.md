@@ -48,6 +48,8 @@ Statuses and reasons: [Ingestion](ingestion.md).
 | `GET` | `/invoices/{number}` | - | 200 document with lines | 404 `invoice_not_found` |
 | `GET` | `/customers/{id}/invoices/upcoming` | - | 200 the open period rated now (`number`, `finalizedAt` null; `id` 0) | 404 `customer_not_found` / `no_open_period`, 422 `amount_overflow` |
 | `POST` | `/periods/{id}/finalize` | - | 200 the invoice (the existing one if already finalized) | 404 `period_not_found`, 409 `grace_not_elapsed`, 422 `amount_overflow` |
+| `POST` | `/periods/{id}/rerate` | - | 201 the ADJUSTMENT, or 204 when nothing changed | 404 `period_not_found`, 409 `period_not_invoiced`, 422 `amount_overflow` |
+| `GET` | `/periods/{id}/documents` | - | 200 invoice and adjustments, in number order | 404 `period_not_found` |
 
 ## Common errors
 
