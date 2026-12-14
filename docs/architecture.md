@@ -52,6 +52,8 @@ erDiagram
   SUBSCRIPTION_SEGMENTS ||--o{ DOCUMENT_LINES : "priced in"
   PRICES ||--o{ DOCUMENT_LINES : "priced by"
   DOCUMENTS ||--|| RATING_RUNS : "computed by"
+  RECONCILIATION_RUNS ||--o{ RECONCILIATION_ROWS : found
+  BILLING_PERIODS ||--o{ RECONCILIATION_ROWS : "checked in"
 
   METERS { bigint id PK
     varchar code UK
@@ -132,6 +134,18 @@ erDiagram
     jsonb totals_json }
   DOCUMENT_SEQUENCE { int id PK "always 1"
     bigint next_value }
+  RECONCILIATION_RUNS { bigint id PK
+    timestamptz run_at
+    bigint period_id FK "null = all periods" }
+  RECONCILIATION_ROWS { bigint id PK
+    bigint run_id FK
+    bigint period_id FK
+    bigint customer_id FK
+    varchar meter_code
+    bigint raw_quantity
+    bigint billed_quantity
+    bigint diff "raw - billed"
+    varchar status "OK | MISMATCH | UNBILLED" }
 ```
 
 `documents` and `document_lines` are insert-only: a trigger refuses `UPDATE` and `DELETE`.

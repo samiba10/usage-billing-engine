@@ -30,6 +30,9 @@ billing:
     close-interval: PT1M
     # Nightly re-rating of late events and price corrections (ADR-11), UTC.
     rerate-cron: "0 30 2 * * *"
+  reconciliation:
+    # Nightly usage-vs-billed report, after re-rating, UTC.
+    cron: "0 0 3 * * *"
   # Dev-only dashboard users (HTTP Basic). Passwords are in the README; change them for any real deploy.
   users:
     - username: admin

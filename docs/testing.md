@@ -1,0 +1,52 @@
+# Testing
+
+All numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 10, before the PR):
+**142 tests, 0 failures, 0 skipped**, about 1.5 minutes including Docker start-up.
+
+## How
+
+- **Real PostgreSQL 16** through Testcontainers (`@ServiceConnection`) - never H2. Tests that need exact
+  document numbers (`INV-000001`) get their own application context and so their own database.
+- **Controlled time**: a `MutableClock` replaces the `Clock` bean; tests set and advance it. No sleeps.
+- **Usage goes in through `IngestionPort`**, never through SQL, so idempotency and validation are exercised.
+- **Property tests** (jqwik, 1,000 tries each) for the rating engine's invariants.
+- **Concurrency tests** release threads together with a latch: 8 threads x 500 identical events -> 500
+  rows; 20 periods finalized from 4 threads -> `INV-000001..INV-000020`; one period finalized twice at once ->
+  one invoice.
+- **Mutation checks** by hand for each task: break a rule (rounding, a boundary, a lock, a grace check...),
+  confirm the right test fails, restore. Listed in each pull request.
+- **Module boundaries**: `ModularityTest` runs `ApplicationModules.verify()`.
+
+## Test classes
+
+| Area | Class | Tests |
+|---|---|---|
+| App | `ApplicationSmokeTest` (health, auth, roles, OpenAPI) | 6 |
+| App | `ModularityTest` | 1 |
+| App | `EndToEndBillingTest` (3 customers, 2 months, duplicates, late events, plan change, cancel) | 1 |
+| Shared | `MoneyTest`, `HashingTest`, `GlobalExceptionHandlerTest` | 7 + 1 + 3 |
+| Catalog | `PlanValidatorTest`, `CatalogApiTest`, `CatalogControllerTest` | 14 + 8 + 8 |
+| Customers | `BillingCalendarTest`, `SubscriptionServiceTest`, `CustomersControllerTest` | 6 + 12 + 1 |
+| Ingestion | `IngestionServiceTest`, `ConcurrentIngestionTest`, `EventsControllerTest` | 8 + 1 + 5 |
+| Usage | `UsageApiTest` | 9 |
+| Rating | `RatingEngineTest`, `RatingPropertiesTest` (5 properties x 1,000 tries) | 18 + 5 |
+| Invoicing | `FinalizerTest`, `UpcomingInvoiceTest`, `ConcurrentFinalizeTest`, `RerateTest`, `SchedulingTest`, `RerateJobTest` | 10 + 4 + 2 + 3 + 1 + 1 |
+| Reconciliation | `ReconciliationTest`, `ReconciliationJobTest` | 6 + 1 |
+| **Total** | | **142** |
+
+## Coverage (JaCoCo, lines)
+
+| Module | Lines covered |
+|---|---|
+| `shared` | 94.6% (35 / 37) |
+| `catalog` | 90.7% (196 / 216) |
+| `customers` | 98.0% (145 / 148) |
+| `ingestion` | 98.2% (109 / 111) |
+| `usage` | 97.8% (44 / 45) |
+| `rating` | 97.6% (83 / 85) |
+| `invoicing` | 100.0% (342 / 342) |
+| `reconciliation` | 98.2% (110 / 112) |
+| `web` | 100.0% (30 / 30) |
+| **Total** | **97.0% (1,095 / 1,129)** |
+
+The report is at `target/site/jacoco/index.html` after `mvn verify` (`make test`).

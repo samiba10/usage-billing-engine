@@ -80,6 +80,12 @@ class InvoicingService implements InvoicingApi {
 
   @Override
   @Transactional(readOnly = true)
+  public Optional<PeriodRef> period(long periodId) {
+    return periods.findById(periodId);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
   public Optional<PeriodRef> openPeriod(long subscriptionId) {
     return periods.openOf(subscriptionId);
   }

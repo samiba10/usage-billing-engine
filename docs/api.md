@@ -51,11 +51,20 @@ Statuses and reasons: [Ingestion](ingestion.md).
 | `POST` | `/periods/{id}/rerate` | - | 201 the ADJUSTMENT, or 204 when nothing changed | 404 `period_not_found`, 409 `period_not_invoiced`, 422 `amount_overflow` |
 | `GET` | `/periods/{id}/documents` | - | 200 invoice and adjustments, in number order | 404 `period_not_found` |
 
+## Reconciliation
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/reconciliation?status=` | - | 200 rows of the latest full run, optionally one status (`OK`, `MISMATCH`, `UNBILLED`) | 400 `validation_failed` |
+| `POST` | `/reconciliation/run` | - | 200 rows of a new full run (ADMIN) | - |
+
+Rules: [Reconciliation](reconciliation.md).
+
 ## Common errors
 
 | Status | Code | When |
 |---|---|---|
-| 400 | `validation_failed` | missing field, malformed JSON, unknown enum value |
+| 400 | `validation_failed` | missing field, malformed JSON, unknown enum value (in a body or a query parameter) |
 | 401 | - | no or wrong credentials |
 | 403 | - | `VIEWER` calling a write endpoint |
 | 405 | - | method not supported (e.g. `PUT` on a plan version) |
