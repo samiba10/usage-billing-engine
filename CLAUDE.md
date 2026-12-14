@@ -32,7 +32,7 @@ react to each other through Spring application events (`@ApplicationModuleListen
 | `catalog` | meters, plans, plan versions, prices, price corrections | `shared` |
 | `customers` | customers, subscriptions, segments, plan changes, billing calendar | `catalog` (read) |
 | `ingestion` | usage events, idempotency, API key, `IngestionPort` | `customers`, `catalog` (validation) |
-| `usage` | usage totals per segment and meter (queries over events) | ingestion data (read-only) |
+| `usage` | usage totals per segment and meter (queries over events) | ingestion data (read-only), `catalog` (aggregation), `customers` (exists) |
 | `rating` | the pure pricing engine, no I/O | none (inputs passed in) |
 | `invoicing` | periods, close, finalize, document numbers, adjustments, re-rating | `customers`, `usage`, `rating` |
 | `reconciliation` | usage vs invoiced reports | `usage`, `invoicing` |

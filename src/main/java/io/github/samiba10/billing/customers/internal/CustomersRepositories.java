@@ -52,6 +52,11 @@ interface SegmentRepository extends JpaRepository<SegmentEntity, Long> {
         and g.fromAt <= :at and (g.toAt is null or g.toAt > :at)""")
   Optional<SegmentEntity> activeAt(long customerId, Instant at);
 
+  @Query("""
+      select g from SegmentEntity g where g.planVersionId = :planVersionId
+      order by case when g.toAt is null then 0 else 1 end, g.fromAt desc, g.id desc""")
+  List<SegmentEntity> usingVersion(long planVersionId);
+
   @Query("select g.subscriptionId from SegmentEntity g where g.id = :segmentId")
   long findSubscriptionId(long segmentId);
 }

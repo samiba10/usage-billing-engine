@@ -1,5 +1,9 @@
 package io.github.samiba10.billing.catalog.internal;
 
+import io.github.samiba10.billing.catalog.PlanSummary;
+import java.util.HashMap;
+import java.util.Map;
+
 import io.github.samiba10.billing.catalog.CatalogApi;
 import io.github.samiba10.billing.catalog.MeterView;
 import io.github.samiba10.billing.catalog.PlanVersionView;
@@ -80,6 +84,18 @@ class CatalogService implements CatalogApi {
   @Transactional(readOnly = true)
   List<MeterView> listMeters() {
     return meters.findAllByOrderByCode().stream().map(MeterEntity::view).toList();
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<PlanSummary> plans() {
+    Map<Long, Long> counts = new HashMap<>();
+    for (Object[] row : versions.countByPlan()) {
+      counts.put((Long) row[0], (Long) row[1]);
+    }
+    return plans.findAllByOrderByCode().stream()
+        .map(p -> new PlanSummary(p.code(), p.name(), Math.toIntExact(counts.getOrDefault(p.id(), 0L))))
+        .toList();
   }
 
   @Transactional(readOnly = true)

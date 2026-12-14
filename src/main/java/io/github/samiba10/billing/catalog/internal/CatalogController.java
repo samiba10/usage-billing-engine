@@ -1,5 +1,7 @@
 package io.github.samiba10.billing.catalog.internal;
 
+import io.github.samiba10.billing.catalog.PlanSummary;
+
 import io.github.samiba10.billing.catalog.MeterView;
 import io.github.samiba10.billing.catalog.PlanVersionView;
 import io.github.samiba10.billing.catalog.internal.CatalogRequests.CorrectionRequest;
@@ -32,6 +34,11 @@ class CatalogController {
   @GetMapping("/meters")
   List<MeterView> meters() {
     return catalog.listMeters();
+  }
+
+  @GetMapping("/plans")
+  List<PlanSummary> plans() {
+    return catalog.plans();
   }
 
   @PostMapping("/plans")

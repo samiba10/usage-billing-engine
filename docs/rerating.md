@@ -17,7 +17,8 @@ document, numbered from the same gapless sequence as invoices ([ADR-11](decision
 A period drops off the list as soon as an adjustment covers what changed. The nightly `RerateJob`
 (`billing.invoicing.rerate-cron`, default `0 30 2 * * *` UTC) re-rates each listed period in its own
 transaction; one failing period is logged and retried the next night. `POST /v1/periods/{id}/rerate` does
-the same for one period by hand.
+the same for one period by hand. `POST /v1/periods/rerate-due` (`ADMIN`) runs the same
+loop now and answers `{count, millis}`, `count` being the adjustments issued.
 
 ## How
 

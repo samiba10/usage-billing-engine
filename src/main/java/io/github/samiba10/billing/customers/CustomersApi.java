@@ -12,6 +12,9 @@ public interface CustomersApi {
   /** Segments of the subscription that overlap {@code [from, to)}, in time order. */
   List<SegmentView> segmentsOverlapping(long subscriptionId, Instant from, Instant to);
 
+  /** Segments on the plan version: still-open ones first, then the newest; empty for an unknown version. */
+  List<SegmentView> segmentsUsingVersion(long planVersionId);
+
   Optional<Long> customerIdByExternalRef(String ref);
 
   boolean customerExists(long id);

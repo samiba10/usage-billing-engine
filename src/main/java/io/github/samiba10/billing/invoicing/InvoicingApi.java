@@ -19,6 +19,15 @@ public interface InvoicingApi {
   /** Finalizes every OPEN period with {@code to + grace <= now}, each in its own transaction; returns how many. */
   int closeDue(Instant now);
 
+  /** Re-rates every period in {@link #periodsNeedingRerate()}, each in its own transaction; returns adjustments issued. */
+  int rerateDue();
+
+  /** The newest documents of all customers, newest number first. */
+  List<InvoiceView> latestDocuments(int limit);
+
+  /** The customer's billing periods, newest first. Unknown customer -> 404 {@code customer_not_found}. */
+  List<PeriodRef> periodsOfCustomer(long customerId);
+
   /** What the customer's open period would bill if it closed now with the usage so far. Not stored. */
   InvoiceView upcoming(long customerId);
 

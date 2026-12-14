@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -51,6 +52,12 @@ public class GlobalExceptionHandler {
   @ExceptionHandler(MethodArgumentTypeMismatchException.class)
   public ResponseEntity<ApiError> typeMismatch(MethodArgumentTypeMismatchException e) {
     return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", "Invalid value for parameter " + e.getName());
+  }
+
+  /** A required query parameter is missing, e.g. {@code to} in a usage range. */
+  @ExceptionHandler(MissingServletRequestParameterException.class)
+  public ResponseEntity<ApiError> missingParameter(MissingServletRequestParameterException e) {
+    return error(HttpStatus.BAD_REQUEST.value(), "validation_failed", "Missing parameter " + e.getParameterName());
   }
 
   @ExceptionHandler(ConstraintViolationException.class)

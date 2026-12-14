@@ -58,6 +58,21 @@ class CatalogControllerTest {
   }
 
   @Test
+  void plansListsCodesWithVersionCounts() {
+    CatalogFixtures.createVersion(api, plan, "2026-12-01T00:00:00Z", PRO_PRICES);
+    CatalogFixtures.createVersion(api, plan, "2027-01-01T00:00:00Z", PRO_PRICES.replace("49000000", "59000000"));
+
+    var r = api.get("viewer", "/v1/plans");
+    assertThat(r.status()).isEqualTo(200);
+    var codes = new java.util.ArrayList<String>();
+    r.json().forEach(p -> codes.add(p.path("code").asString()));
+    assertThat(codes).isSorted().contains(plan);
+    var mine = r.json().valueStream().filter(p -> p.path("code").asString().equals(plan)).findFirst().orElseThrow();
+    assertThat(mine.path("name").asString()).isEqualTo("Pro");
+    assertThat(mine.path("versions").asInt()).isEqualTo(2);
+  }
+
+  @Test
   void duplicatePlanIs409() {
     var r = api.post("admin", "/v1/plans", "{\"code\": \"" + plan + "\", \"name\": \"Again\"}");
     assertThat(r.status()).isEqualTo(409);

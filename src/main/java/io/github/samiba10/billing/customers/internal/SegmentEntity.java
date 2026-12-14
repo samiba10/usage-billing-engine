@@ -28,6 +28,10 @@ class SegmentEntity {
     this.fromAt = fromAt;
   }
 
+  Long subscriptionId() {
+    return subscriptionId;
+  }
+
   Long id() {
     return id;
   }

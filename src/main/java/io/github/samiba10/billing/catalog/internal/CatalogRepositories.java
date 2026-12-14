@@ -20,6 +20,8 @@ interface PlanRepository extends JpaRepository<PlanEntity, Long> {
 
   Optional<PlanEntity> findByCode(String code);
 
+  List<PlanEntity> findAllByOrderByCode();
+
   /** Row lock on the plan: versions get their numbers one at a time. */
   @Lock(LockModeType.PESSIMISTIC_WRITE)
   @Query("select p from PlanEntity p where p.code = :code")
@@ -41,6 +43,10 @@ interface PlanVersionRepository extends JpaRepository<PlanVersionEntity, Long> {
 
   @Query("select coalesce(max(v.version), 0) from PlanVersionEntity v where v.plan = :plan")
   int maxVersion(PlanEntity plan);
+
+  /** Rows of {plan id, version count}. */
+  @Query("select v.plan.id, count(v) from PlanVersionEntity v group by v.plan.id")
+  List<Object[]> countByPlan();
 
   @Query("""
       select v from PlanVersionEntity v

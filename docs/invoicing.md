@@ -51,7 +51,8 @@ sequenceDiagram
 A period that fails to finalize (e.g. `amount_overflow`) rolls back alone and stays `OPEN`; the others
 are still closed and the failed one is retried on the next run. `POST /v1/periods/{id}/finalize` runs the
 same `Finalizer` by hand and answers `409 grace_not_elapsed` before `to + grace`
-([ADR-9](decisions.md#adr-9-grace-window-before-close)).
+([ADR-9](decisions.md#adr-9-grace-window-before-close)). `POST /v1/periods/close-due` (`ADMIN`) runs the whole
+close job now and answers `{count, millis}`, for the dashboard, the simulator and the benchmarks.
 
 ## What gets billed
 

@@ -1,5 +1,8 @@
 package io.github.samiba10.billing.invoicing.internal;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import io.github.samiba10.billing.customers.CustomersApi;
 import io.github.samiba10.billing.invoicing.DocumentType;
 import io.github.samiba10.billing.invoicing.InvoiceView;
@@ -14,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 class InvoicingService implements InvoicingApi {
+
+  private static final Logger log = LoggerFactory.getLogger(InvoicingService.class);
 
   private final Finalizer finalizer;
   private final PeriodCloser closer;
@@ -42,6 +47,35 @@ class InvoicingService implements InvoicingApi {
   @Override
   public int closeDue(Instant now) {
     return closer.closeDue(now);
+  }
+
+  /** Each period through the transactional {@link RerateService}; one failure does not stop the others. */
+  @Override
+  public int rerateDue() {
+    int issued = 0;
+    for (long id : rerate.periodsNeedingRerate()) {
+      try {
+        if (rerate.rerate(id).isPresent()) {
+          issued++;
+        }
+      } catch (RuntimeException e) {
+        log.error("Could not re-rate billing period {}; retried on the next run", id, e);
+      }
+    }
+    return issued;
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<InvoiceView> latestDocuments(int limit) {
+    return documents.latest(limit);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public List<PeriodRef> periodsOfCustomer(long customerId) {
+    requireCustomer(customerId);
+    return periods.ofCustomer(customerId);
   }
 
   @Override
