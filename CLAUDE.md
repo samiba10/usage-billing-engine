@@ -19,6 +19,7 @@ SQL, Flyway, PostgreSQL 16, Spring Security, springdoc-openapi 3.0.0, JUnit 5, T
 (`@ServiceConnection`), jqwik 1.9.x, JaCoCo 0.8.12, Docker Compose, GitHub Actions, MkDocs Material.
 Dashboard (`frontend/`): React 18, TypeScript `strict`, Vite, Tailwind CSS 4, React Router 7, Vitest + Testing
 Library; served by the app from `classpath:/static` (ADR-12).
+Simulator (`simulator/`): TypeScript run directly by Node 22 (type stripping, no build), Vitest; REST only.
 
 ## Modules
 One Spring Boot app, base package `io.github.samiba10.billing`. Each module's public API is its top-level
@@ -47,6 +48,8 @@ make test / make up / make down          # same, through the Makefile
 make docs                                # docs site on :8000 (or: mkdocs serve)
 make ui                                  # dashboard dev server on :5173, proxies /v1 to :8080
 cd frontend && npm run typecheck && npm test && npm run build   # dashboard checks (CI job `frontend`)
+cd simulator && npm run typecheck && npm test                     # simulator checks (CI job `simulator`)
+make simulate ARGS="--customers 50 --days 45 --seed 42 --settle"  # seeded run against :8080
 ```
 Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
 Ingestion: `X-Api-Key: dev-ingestion-key`. Tests control time with `MutableClock` (`@Import(TestClockConfig.class)`).

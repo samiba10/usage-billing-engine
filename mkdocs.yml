@@ -33,6 +33,7 @@ nav:
   - Re-rating: rerating.md
   - Reconciliation: reconciliation.md
   - Dashboard: dashboard.md
+  - Simulator: simulator.md
   - Testing: testing.md
   - API: api.md
   - Decisions: decisions.md

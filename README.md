@@ -27,17 +27,21 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
   upcoming invoice, invoices with every adjustment of a period, re-rating and reconciliation, plan
   versions with a price editor that sends exact micro-dollars, and an event explorer that flags duplicate,
   late and unbilled events; role-aware (viewer reads, admin acts) ([Dashboard](docs/dashboard.md)).
+- **Simulator**: a seeded CLI that builds 50 customers and 45 days of traffic (bursts, plan changes,
+  retried batches, late events) through the REST API, then re-rates and reconciles: 164,530 events, 0
+  mismatches; the same seed again is all `DUPLICATE` ([Simulator](docs/simulator.md)).
 - **Proof**: 156 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
 ## Run it
 
-Needs Java 21, Maven 3.9+ and Docker (Node 22 for dashboard development).
+Needs Java 21, Maven 3.9+ and Docker (Node 22.18+ for the dashboard and the simulator).
 
 ```bash
 make test     # all tests + coverage (Testcontainers starts PostgreSQL 16)
 make up       # PostgreSQL + app in Docker -> http://localhost:8080 (dashboard + API)
 make ui       # dashboard dev server with hot reload -> http://localhost:5173
+make simulate ARGS="--settle"   # seeded customers and usage against :8080, then re-rate + reconcile
 make down
 make docs     # docs site on http://localhost:8000
 ```
