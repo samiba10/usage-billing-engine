@@ -3,7 +3,7 @@
 Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 12, the last
 backend change, before the PR): **152 tests, 0 failures, 0 skipped**, about 2 minutes including Docker
 start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom),
-**43 tests, 0 failures** on 2026-12-14 (Task 13, before the PR).
+**62 tests, 0 failures** on 2026-12-15 (Task 14, before the PR).
 
 ## How
 
@@ -59,9 +59,12 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 | `src/api/client.test.ts` | Basic + XHR headers, API error -> `ApiError`, non-JSON -> `unknown`, 204 | 4 |
 | `src/auth/AuthContext.test.tsx` | login via `/v1/me`, wrong password, logout, viewer role, refresh | 5 |
 | `src/App.test.tsx` | redirect to login and back, inline wrong password, deep link, sign out, `AdminOnly` | 6 |
-| `src/lib/money.test.ts` | `formatCents` / `formatMicros`: credits, sub-cent prices, thousands, exactness limit | 18 |
+| `src/lib/money.test.ts` | `formatCents` / `formatMicros` / `formatSignedCents` / `sumCents`: credits, sub-cent prices, thousands, exactness limit | 20 |
 | `src/pages/Customers.test.tsx` | one row per customer, filter by ref or name, link, API failure | 4 |
 | `src/pages/Customer.test.tsx` | segments with version labels, usage per meter, upcoming invoice lines and total, periods, no open period, unknown customer | 6 |
-| **Total** | | **43** |
+| `src/pages/Invoices.test.tsx` | number, type, customer, period, signed totals; type filter; admin close job reloads; no buttons for viewers | 4 |
+| `src/pages/Invoice.test.tsx` | lines, the period's documents with signed amounts and total, re-rate 201 opens the adjustment, 204 says nothing changed, viewer has no button, adjustment links its invoice, unknown number | 7 |
+| `src/pages/Reconciliation.test.tsx` | usage / billed / diff and badge, summary, status filter, "0 mismatches", admin run, 403 -> "Admins only", viewer has no button | 6 |
+| **Total** | | **62** |
 
 The report is at `target/site/jacoco/index.html` after `mvn verify` (`make test`).

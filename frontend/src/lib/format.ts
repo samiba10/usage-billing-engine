@@ -10,3 +10,13 @@ export function formatQuantity(quantity: number): string {
 export function formatInstant(iso: string): string {
   return iso.slice(0, 16).replace('T', ' ');
 }
+
+/** A difference: `1000` -> `+1,000`, `-5` -> `-5`, `0` -> `0`. */
+export function formatSignedQuantity(quantity: number): string {
+  return quantity > 0 ? `+${formatQuantity(quantity)}` : formatQuantity(quantity);
+}
+
+/** An API instant -> its UTC date, `2027-01-01`. */
+export function formatDate(iso: string): string {
+  return iso.slice(0, 10);
+}

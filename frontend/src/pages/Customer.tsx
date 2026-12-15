@@ -1,14 +1,14 @@
 import type { ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { ApiError } from '../api/client';
-import type { CustomerDetails, Invoice, InvoiceLine, PeriodRef, Subscription, UsageTotals } from '../api/types';
+import type { CustomerDetails, Invoice, PeriodRef, Subscription, UsageTotals } from '../api/types';
 import { useApi } from '../api/useApi';
 import { useVersionLabels } from '../api/useVersionLabels';
 import { ErrorBox } from '../components/ErrorBox';
+import { LinesTable } from '../components/LinesTable';
 import { StatusBadge } from '../components/StatusBadge';
 import { Table } from '../components/Table';
 import { formatInstant, formatQuantity } from '../lib/format';
-import { formatCents } from '../lib/money';
 
 function Section({ title, aside, children }: { title: string; aside?: ReactNode; children: ReactNode }) {
   return (
@@ -129,33 +129,6 @@ function Upcoming({ state }: { state: { data: Invoice | undefined; error: unknow
   if (state.error !== null) return <ErrorBox error={state.error} />;
   if (!state.data) return <p className="text-sm text-slate-500">Loading…</p>;
   return <LinesTable label="Upcoming invoice" lines={state.data.lines} totalMinor={state.data.totalMinor} />;
-}
-
-/** Document lines with the rating explanation, and the total. Reused by the invoice screens. */
-export function LinesTable({ label, lines, totalMinor }: { label: string; lines: InvoiceLine[]; totalMinor: number }) {
-  return (
-    <Table
-      label={label}
-      rows={lines}
-      rowKey={(l) => `${l.segmentId}-${l.priceId}-${l.meterCode ?? 'flat'}`}
-      empty="No lines."
-      columns={[
-        { header: 'Charge', mono: true, cell: (l) => l.meterCode ?? 'flat fee' },
-        { header: 'Quantity', align: 'right', mono: true, cell: (l) => (l.meterCode ? formatQuantity(l.quantity) : '') },
-        { header: 'Amount', align: 'right', mono: true, cell: (l) => formatCents(l.amountMinor) },
-        { header: 'How it was rated', mono: true, cell: (l) => <span className="text-slate-600">{l.explanation}</span> },
-      ]}
-      footer={
-        <tr>
-          <td className="px-4 py-2" colSpan={2}>
-            Total
-          </td>
-          <td className="px-4 py-2 text-right font-mono text-xs tabular-nums">{formatCents(totalMinor)}</td>
-          <td />
-        </tr>
-      }
-    />
-  );
 }
 
 function PeriodsTable({ periods }: { periods: PeriodRef[] }) {
