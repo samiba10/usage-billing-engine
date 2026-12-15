@@ -37,6 +37,17 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 | Reconciliation | `ReconciliationTest`, `ReconciliationJobTest`, `EventExplorerTest` (late, unbilled, duplicates, prefix, limits) | 6 + 1 + 3 |
 | **Total** | | **156** |
 
+## Simulator tests (Vitest)
+
+`npm test` in `simulator/`: **20 tests, 0 failures** on 2026-12-15 (Task 17). They cover the seeded generators
+with no server. The live run (50 customers, 45 days, re-rate and reconciliation: 0 mismatches) is in
+[Simulator](simulator.md).
+
+| File | What | Tests |
+|---|---|---|
+| `test/usage.test.ts` | `rng` determinism; `hourlyWeight` peak vs quiet; `generateEvents`: same seed same events, inside `[from, to)` in order, busy hours, burst days >= 3 x average, about `perDay`, unique ids, positive integer quantities | 10 |
+| `test/scenario.test.ts` | `anniversaries` clamp; `buildScenario`: same seed and day, range, refs and plans, meters per plan, batches <= 1,000 with unique ids, resent = exact copies, late events in the first period, plan changes in the open period, no late events when too short | 10 |
+
 ## Coverage (JaCoCo, lines)
 
 | Module | Lines covered |

@@ -1,7 +1,7 @@
 # One entry point for every common task.
 MVN := mvn -B -ntp
 
-.PHONY: help test up down logs docs ui
+.PHONY: help test up down logs docs ui simulate
 
 help:   ## List targets
 	@grep -E '^[a-z-]+:.*##' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-8s %s\n", $$1, $$2}'
@@ -21,6 +21,9 @@ logs:   ## Follow the logs
 
 ui:     ## Dashboard dev server on :5173 (API from `make up` on :8080)
 	cd frontend && npm install && npm run dev
+
+simulate: ## Seeded usage simulator against :8080 (ARGS="--customers 50 --days 45 --seed 42 --settle")
+	cd simulator && npm ci --silent && node src/cli.ts $(ARGS)
 
 docs:   ## Docs site on :8000
 	pip install -q -r docs/requirements.txt && mkdocs serve -a localhost:8000
