@@ -7,3 +7,4 @@ site/
 .env
 .superpowers/
 .jqwik-database
+bench/.k6/

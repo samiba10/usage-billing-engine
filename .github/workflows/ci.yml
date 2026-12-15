@@ -47,8 +47,11 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: '22', cache: npm, cache-dependency-path: simulator/package-lock.json }
       - run: npm ci
-      - run: npm run typecheck
+      - run: npm run typecheck   # also type-checks bench/*.ts
       - run: npm test
+      - name: Benchmark scripts parse
+        working-directory: .
+        run: bash -n bench/run.sh && for f in bench/k6/*.js; do node --check "$f"; done
 
   docker:
     runs-on: ubuntu-latest

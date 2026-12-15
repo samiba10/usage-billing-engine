@@ -1,0 +1,6 @@
+{
+  "name": "billing-bench",
+  "private": true,
+  "type": "module",
+  "description": "k6 benchmarks and their seeding; seed-close.ts runs on Node 22.18+ and reuses simulator/src/api.ts."
+}

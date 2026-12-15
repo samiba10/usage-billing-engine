@@ -48,6 +48,12 @@ with no server. The live run (50 customers, 45 days, re-rate and reconciliation:
 | `test/usage.test.ts` | `rng` determinism; `hourlyWeight` peak vs quiet; `generateEvents`: same seed same events, inside `[from, to)` in order, busy hours, burst days >= 3 x average, about `perDay`, unique ids, positive integer quantities | 10 |
 | `test/scenario.test.ts` | `anniversaries` clamp; `buildScenario`: same seed and day, range, refs and plans, meters per plan, batches <= 1,000 with unique ids, resent = exact copies, late events in the first period, plan changes in the open period, no late events when too short | 10 |
 
+## Benchmark scripts
+
+The benchmarks are measurements, not tests ([Benchmarks](benchmarks.md)). The CI `simulator` job type-checks
+`bench/*.ts` and checks that `bench/run.sh` and the k6 scripts parse. Running them needs the whole stack,
+so CI does not run them.
+
 ## Coverage (JaCoCo, lines)
 
 | Module | Lines covered |

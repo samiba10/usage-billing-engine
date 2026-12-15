@@ -1,0 +1,5 @@
+# Benchmark override: the close scheduler is off, so the seeded periods wait for the measured close-due call.
+services:
+  app:
+    environment:
+      BILLING_INVOICING_SCHEDULER_ENABLED: "false"

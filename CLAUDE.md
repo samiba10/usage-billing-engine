@@ -50,6 +50,7 @@ make ui                                  # dashboard dev server on :5173, proxie
 cd frontend && npm run typecheck && npm test && npm run build   # dashboard checks (CI job `frontend`)
 cd simulator && npm run typecheck && npm test                     # simulator checks (CI job `simulator`)
 make simulate ARGS="--customers 50 --days 45 --seed 42 --settle"  # seeded run against :8080
+make bench                               # k6 benchmarks -> bench/results/<date>-<host>.json (docs/benchmarks.md)
 ```
 Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
 Ingestion: `X-Api-Key: dev-ingestion-key`. Tests control time with `MutableClock` (`@Import(TestClockConfig.class)`).
