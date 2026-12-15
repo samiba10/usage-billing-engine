@@ -139,4 +139,25 @@ class IngestionServiceTest {
     assertThat(((java.sql.Timestamp) row.get("received_at")).toInstant()).isEqualTo(NOW);
     assertThat((String) row.get("payload_hash")).hasSize(64);
   }
+
+  private int duplicateCount(String eventId) {
+    return jdbc.sql("""
+        select e.duplicate_count from usage_events e join customers c on c.id = e.customer_id
+        where c.external_ref = :ref and e.event_id = :eventId""")
+        .param("ref", customer).param("eventId", eventId).query(Integer.class).single();
+  }
+
+  @Test
+  void duplicatesAreCounted() {
+    assertThat(ingestion.ingest(List.of(event("dup", 10))))
+        .containsExactly(new IngestResult("dup", ACCEPTED, null));
+    assertThat(duplicateCount("dup")).isZero();
+    assertThat(ingestion.ingest(List.of(event("dup", 10), event("dup", 10))))
+        .containsExactly(new IngestResult("dup", DUPLICATE, null), new IngestResult("dup", DUPLICATE, null));
+    assertThat(duplicateCount("dup")).isEqualTo(2);
+
+    assertThat(ingestion.ingest(List.of(event("dup", 11))))
+        .containsExactly(new IngestResult("dup", CONFLICT, "payload_differs"));
+    assertThat(duplicateCount("dup")).isEqualTo(2);
+  }
 }

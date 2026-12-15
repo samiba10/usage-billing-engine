@@ -1,7 +1,6 @@
 package io.github.samiba10.billing.ingestion.internal;
 
 import java.time.Instant;
-import java.util.Optional;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 
@@ -38,11 +37,18 @@ class UsageEventRepository {
         .isPresent();
   }
 
-  Optional<String> storedHash(long customerId, String eventId) {
-    return jdbc.sql("select payload_hash from usage_events where customer_id = :customerId and event_id = :eventId")
+  /**
+   * Counts a repeat of a stored event: increments {@code duplicate_count} only if the stored payload hash
+   * matches. Returns true for a DUPLICATE, false for a CONFLICT (nothing changed). The row lock serializes
+   * concurrent repeats, so none is lost.
+   */
+  boolean countDuplicate(long customerId, String eventId, String payloadHash) {
+    return jdbc.sql("""
+            update usage_events set duplicate_count = duplicate_count + 1
+            where customer_id = :customerId and event_id = :eventId and payload_hash = :hash""")
         .param("customerId", customerId)
         .param("eventId", eventId)
-        .query(String.class)
-        .optional();
+        .param("hash", payloadHash)
+        .update() == 1;
   }
 }

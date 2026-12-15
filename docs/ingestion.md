@@ -9,7 +9,7 @@ the seller's API key in `X-Api-Key`. Every event is stored **at most once**: the
 | Status | Meaning | Stored | Reason |
 |---|---|---|---|
 | `ACCEPTED` | new event | yes | - |
-| `DUPLICATE` | same key, same payload as before | no (already there) | - |
+| `DUPLICATE` | same key, same payload as before | no (already there); its `duplicate_count` goes up by 1 | - |
 | `CONFLICT` | same key, **different** payload; the first one stands | no | `payload_differs` |
 | `REJECTED` | invalid | no | `blank_event_id`, `event_id_too_long` (> 128), `negative_quantity`, `future_event`, `unknown_meter`, `unknown_customer` |
 
@@ -43,8 +43,8 @@ sequenceDiagram
     alt a row came back
       I-->>I: ACCEPTED
     else nothing inserted (key exists)
-      I->>DB: SELECT payload_hash
-      I-->>I: same hash = DUPLICATE, else CONFLICT
+      I->>DB: UPDATE duplicate_count + 1 WHERE key AND payload_hash = hash
+      I-->>I: 1 row = DUPLICATE, 0 rows = CONFLICT
     end
   end
   I-->>S: 200 {results: [...]}
@@ -55,11 +55,21 @@ makes the second wait for the first, then inserts nothing. `ConcurrentIngestionT
 from 8 threads at once and checks that exactly 500 rows exist and exactly 500 results are `ACCEPTED`.
 A "check first, then insert" version of the same code fails that test with duplicate-key errors.
 
+## Duplicate counter
+
+Each stored event counts how many times it was sent again with the same payload (`duplicate_count`, V8).
+The `UPDATE` that counts a repeat also tells `DUPLICATE` from `CONFLICT`: it matches only when the stored
+`payload_hash` equals the new one, so one statement both decides and counts, and a `CONFLICT` changes
+nothing. The event's own values never change. The row lock serializes concurrent repeats, so none is lost:
+in `ConcurrentIngestionTest` (8 threads x the same 500 events), the 500 rows hold `sum(duplicate_count)` =
+3,500 = 8 x 500 - 500. The event explorer shows the count as "Duplicate x2".
+
 ## Late and unbilled events
 
 Events for a period that is already invoiced (**late**), and events with no subscription or no price at
 `occurredAt` (**unbilled**), are accepted and stored like any other. Those flags are **derived when read** by
-invoicing and reconciliation, not stored here ([ADR-6](decisions.md#adr-6-late-and-unbilled-are-derived-not-stored)).
+invoicing, reconciliation and the event explorer, not stored here
+([ADR-6](decisions.md#adr-6-late-and-unbilled-are-derived-not-stored)).
 
 ## Configuration
 

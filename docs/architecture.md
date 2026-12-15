@@ -104,7 +104,8 @@ erDiagram
     bigint quantity ">= 0"
     timestamptz occurred_at
     timestamptz received_at
-    char payload_hash "sha-256" }
+    char payload_hash "sha-256"
+    int duplicate_count "repeats with the same payload" }
   BILLING_PERIODS { bigint id PK
     bigint subscription_id FK "unique with period_from"
     bigint customer_id FK

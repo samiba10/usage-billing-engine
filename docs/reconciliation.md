@@ -53,4 +53,6 @@ From `ReconciliationTest` (plan `pro`, see [Invoicing](invoicing.md)):
 ## Limits
 
 Only invoiced periods are reconciled. Usage of a customer who never had a subscription, or after the last
-anniversary period of a cancelled one, is not in any period and so not in this report yet.
+anniversary period of a cancelled one, is not in any period and so not in this report; the event explorer
+(`GET /v1/explorer/events`, the dashboard's Events screen) shows it event by event as "Unbilled: no
+subscription".

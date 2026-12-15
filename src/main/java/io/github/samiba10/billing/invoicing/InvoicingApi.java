@@ -57,4 +57,7 @@ public interface InvoicingApi {
 
   /** The subscription's OPEN period, if it has one. */
   Optional<PeriodRef> openPeriod(long subscriptionId);
+
+  /** The subscription's period whose {@code [from, to)} contains {@code at}, OPEN or INVOICED, if one exists. */
+  Optional<PeriodRef> periodContaining(long subscriptionId, Instant at);
 }

@@ -1,6 +1,7 @@
 package io.github.samiba10.billing.usage;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.Set;
 
 /** Read-only queries over stored usage events. Ranges are half-open: {@code from <= occurredAt < to}. */
@@ -14,4 +15,10 @@ public interface UsageApi {
 
   /** Meters that have at least one event in the range. */
   Set<String> meterCodes(long customerId, Instant from, Instant to);
+
+  /**
+   * The customer's stored events whose id starts with {@code eventIdPrefix} (empty = all), newest
+   * {@code occurredAt} first, at most {@code limit}.
+   */
+  List<UsageEventView> events(long customerId, String eventIdPrefix, int limit);
 }

@@ -123,6 +123,12 @@ class InvoicingService implements InvoicingApi {
     return periods.openOf(subscriptionId);
   }
 
+  @Override
+  @Transactional(readOnly = true)
+  public Optional<PeriodRef> periodContaining(long subscriptionId, Instant at) {
+    return periods.containing(subscriptionId, at);
+  }
+
   @Transactional(readOnly = true)
   List<InvoiceView> documentsOfCustomer(long customerId) {
     requireCustomer(customerId);

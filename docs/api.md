@@ -78,6 +78,21 @@ The two job triggers are `ADMIN` only. They run the same code as the scheduled j
 
 Rules: [Reconciliation](reconciliation.md).
 
+## Event explorer
+
+| Method | Path | Body | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/explorer/events?customerId=&eventId=&limit=` | - | 200 the customer's events, newest `occurredAt` first: `{eventId, meterCode, quantity, occurredAt, receivedAt, duplicateCount, late, unbilledReason, periodId}`; `eventId` is a prefix (matched literally, `%` and `_` included), `limit` 1..500 (default 100) | 400 `validation_failed` (no `customerId`, bad `limit`), 404 `customer_not_found` |
+
+Flags are derived when read ([ADR-6](decisions.md#adr-6-late-and-unbilled-are-derived-not-stored)):
+
+- `periodId`: the subscription's billing period containing `occurredAt`, or null (none, or not opened yet).
+- `late`: that period is `INVOICED` and the event arrived after it was finalized (`receivedAt >
+  finalizedAt`), so only a re-rate bills it.
+- `unbilledReason`: `no_subscription` when no segment of the customer contains `occurredAt` (before the
+  start, after a cancellation); `meter_not_priced` when the segment's plan, after its corrections, has no
+  price for the meter; otherwise null.
+
 ## Common errors
 
 | Status | Code | When |

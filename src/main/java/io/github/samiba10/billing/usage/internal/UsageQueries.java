@@ -3,12 +3,14 @@ package io.github.samiba10.billing.usage.internal;
 import io.github.samiba10.billing.catalog.Aggregation;
 import io.github.samiba10.billing.catalog.CatalogApi;
 import io.github.samiba10.billing.usage.UsageApi;
+import io.github.samiba10.billing.usage.UsageEventView;
 import io.github.samiba10.billing.usage.UsageTotals;
 import java.sql.SQLException;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.springframework.dao.DataAccessException;
@@ -92,6 +94,24 @@ class UsageQueries implements UsageApi {
         .param("to", Timestamp.from(to))
         .query(String.class)
         .list());
+  }
+
+  @Override
+  public List<UsageEventView> events(long customerId, String eventIdPrefix, int limit) {
+    // starts_with, not LIKE: '%' and '_' in an event id are matched literally
+    return jdbc.sql("""
+            select event_id, meter_code, quantity, occurred_at, received_at, duplicate_count
+            from usage_events
+            where customer_id = :customerId and starts_with(event_id, :prefix)
+            order by occurred_at desc, id desc
+            limit :limit""")
+        .param("customerId", customerId)
+        .param("prefix", eventIdPrefix)
+        .param("limit", limit)
+        .query((rs, n) -> new UsageEventView(rs.getString("event_id"), rs.getString("meter_code"),
+            rs.getLong("quantity"), rs.getTimestamp("occurred_at").toInstant(),
+            rs.getTimestamp("received_at").toInstant(), rs.getInt("duplicate_count")))
+        .list();
   }
 
   private static void checkRange(Instant from, Instant to) {

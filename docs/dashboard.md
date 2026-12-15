@@ -4,8 +4,8 @@ A React app for a billing-ops person: customers, invoices, plans, reconciliation
 `frontend/` and is served by the Spring Boot app itself (ADR-12): one deployable, one origin, no CORS.
 
 Task 11 built the foundation (login, layout, hosting, routes), Task 13 the customer screens, Task 14 the
-invoice and reconciliation screens, Task 15 the plan screens and the price editor. The event explorer comes
-in Task 16; until then that route shows a placeholder.
+invoice and reconciliation screens, Task 15 the plan screens and the price editor, Task 16 the event
+explorer. Any other path shows "Page not found".
 
 ## Run it
 
@@ -153,6 +153,25 @@ What the server still refuses (an unknown meter, say) shows as its `invalid_plan
 The body holds only the fields a type uses, in integer micro-dollars: a tiered price is
 `{"type":"TIERED","meterCode":"api_calls","tiers":[{"fromQty":0,"toQty":1000,"unitPriceMicros":0}, ...]}`,
 and a tier fee of 0 is left out.
+
+### Events (`/events`)
+
+The event explorer (`GET /v1/explorer/events`) answers "what happened to this event?". Choose a customer,
+optionally type the start of an event id, and **Search**. The query lives in the URL
+(`/events?customerId=7&eventId=a-`), so a search can be linked; the customer page links to its own as
+**Raw events**.
+
+Each row is one stored event, newest first (up to 100): id, meter, quantity, occurred and received (UTC),
+the billing period it falls in (or `none`), and flags:
+
+| Flag | Means |
+|---|---|
+| **Duplicate x2** | sent again twice with the same payload; stored and billed once |
+| **Late** | arrived after its period was invoiced; a re-rate bills it as an adjustment |
+| **Unbilled: no subscription** | no subscription segment at `occurredAt` (before the start, after a cancellation) |
+| **Unbilled: meter not priced** | the plan in force has no price for this meter |
+
+A summary above the table counts them: "4 events · 1 late · 2 unbilled · 2 repeats counted".
 
 A `403` from any admin action reads "Admins only" instead of breaking the page. The API enforces roles
 even when the dashboard's role is stale.

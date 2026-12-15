@@ -51,6 +51,13 @@ class PeriodRepository {
         .param("sub", subscriptionId).query(PeriodRepository::map).optional();
   }
 
+  Optional<PeriodRef> containing(long subscriptionId, Instant at) {
+    return jdbc.sql("select " + COLUMNS + """
+             from billing_periods
+            where subscription_id = :sub and period_from <= :at and period_to > :at""")
+        .param("sub", subscriptionId).param("at", ts(at)).query(PeriodRepository::map).optional();
+  }
+
   /** The customer's open period that started last. */
   Optional<PeriodRef> latestOpenOfCustomer(long customerId) {
     return jdbc.sql("select " + COLUMNS + """

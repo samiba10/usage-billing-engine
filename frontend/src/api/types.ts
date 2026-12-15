@@ -174,3 +174,18 @@ export interface JobRun {
   count: number;
   millis: number;
 }
+
+export type UnbilledReason = 'no_subscription' | 'meter_not_priced';
+
+/** `ExplorerEvent`: a stored event with flags derived when read; `periodId` null = no period contains it. */
+export interface ExplorerEvent {
+  eventId: string;
+  meterCode: string;
+  quantity: number;
+  occurredAt: string;
+  receivedAt: string;
+  duplicateCount: number;
+  late: boolean;
+  unbilledReason: UnbilledReason | null;
+  periodId: number | null;
+}

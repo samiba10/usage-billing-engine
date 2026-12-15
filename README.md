@@ -25,9 +25,9 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
 - **Reconciliation**: a nightly report per period and meter - `OK`, `MISMATCH` or `UNBILLED`.
 - **Dashboard**: a React app served by the app at http://localhost:8080 - customers with their usage and
   upcoming invoice, invoices with every adjustment of a period, re-rating and reconciliation, plan
-  versions with a price editor that sends exact micro-dollars, role-aware (viewer reads, admin acts); the
-  event explorer comes next ([Dashboard](docs/dashboard.md)).
-- **Proof**: 152 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
+  versions with a price editor that sends exact micro-dollars, and an event explorer that flags duplicate,
+  late and unbilled events; role-aware (viewer reads, admin acts) ([Dashboard](docs/dashboard.md)).
+- **Proof**: 156 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
 ## Run it
