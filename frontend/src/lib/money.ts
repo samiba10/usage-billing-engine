@@ -56,3 +56,20 @@ export function sumCents(amounts: number[]): number {
   }
   return total;
 }
+
+const DOLLARS = /^\$?(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/;
+
+/**
+ * What an admin types -> integer micro-dollars, without floating point: `0.0004` -> 400, `1,234.5` ->
+ * 1,234,500,000. Accepts an optional `$` and comma grouping; refuses negatives, exponents and more than
+ * 6 decimals (finer than a micro-dollar), so a price is never silently rounded.
+ */
+export function parseDollarsToMicros(text: string): number {
+  const match = DOLLARS.exec(text.trim());
+  if (!match) throw new Error('Enter dollars like 49, 0.29 or 0.0004');
+  const [, whole = '', fraction = ''] = match;
+  if (fraction.length > 6) throw new Error('At most 6 decimals (one micro-dollar)');
+  const micros = Number(whole.replaceAll(',', '') + fraction.padEnd(6, '0'));
+  if (!Number.isSafeInteger(micros)) throw new Error('Too large to hold exactly');
+  return micros;
+}

@@ -35,7 +35,7 @@ Request and response shapes: [Catalog](catalog.md).
 | `GET` | `/customers` | - | 200 list | - |
 | `GET` | `/customers/{id}` | - | 200 customer + subscriptions with segments | 404 `customer_not_found` |
 | `GET` | `/customers/{id}/usage?from=&to=` | - | 200 `{byMeter: {meter: SUM or MAX}, eventCount}` for `[from, to)`, by occurrence time | 400 `validation_failed` (missing, unparsable or `from >= to`), 404 `customer_not_found` |
-| `GET` | `/segments?planVersionId=` | - | 200 segments on the version (`{id, subscriptionId, planVersionId, from, to}`), open ones first, then newest | 400 `validation_failed` (missing) |
+| `GET` | `/segments?planVersionId=` | - | 200 segments on the version (`{id, subscriptionId, customerId, planVersionId, from, to}`), open ones first, then newest | 400 `validation_failed` (missing) |
 | `POST` | `/customers/{id}/subscriptions` | `{planCode, startAt?}` | 201 subscription | 404, 409 `subscription_exists`, 422 `no_version_in_effect` |
 | `POST` | `/subscriptions/{id}/plan-changes` | `{planCode, effectiveAt?}` | 200 subscription | 404, 409 `subscription_cancelled`, 422 `invalid_change_time` / `change_in_closed_period` / `same_plan_version` / `no_version_in_effect` |
 | `POST` | `/subscriptions/{id}/cancel` | `{at?}` | 200 subscription | 404, 409 `subscription_cancelled`, 422 `invalid_change_time` / `change_in_closed_period` |

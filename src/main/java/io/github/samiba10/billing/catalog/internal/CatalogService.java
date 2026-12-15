@@ -1,11 +1,8 @@
 package io.github.samiba10.billing.catalog.internal;
 
-import io.github.samiba10.billing.catalog.PlanSummary;
-import java.util.HashMap;
-import java.util.Map;
-
 import io.github.samiba10.billing.catalog.CatalogApi;
 import io.github.samiba10.billing.catalog.MeterView;
+import io.github.samiba10.billing.catalog.PlanSummary;
 import io.github.samiba10.billing.catalog.PlanVersionView;
 import io.github.samiba10.billing.catalog.PriceType;
 import io.github.samiba10.billing.catalog.internal.CatalogRequests.CreateMeterRequest;
@@ -16,7 +13,9 @@ import io.github.samiba10.billing.shared.DomainException;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;

@@ -61,8 +61,10 @@ class CustomersControllerTest {
     String plan = CatalogFixtures.uniquePlanCode("pro");
     CatalogFixtures.createPlan(api, plan);
     long v1 = CatalogFixtures.createVersion(api, plan, "2026-12-01T00:00:00Z", PRO_PRICES);
-    long stays = subscribe(api, customer(api), plan);
-    long moves = subscribe(api, customer(api), plan);
+    long staysCustomer = customer(api);
+    long stays = subscribe(api, staysCustomer, plan);
+    long movesCustomer = customer(api);
+    long moves = subscribe(api, movesCustomer, plan);
     long v2 = CatalogFixtures.createVersion(api, plan, "2027-01-15T00:00:00Z", PRO_PRICES.replace("49000000", "59000000"));
     var change = api.post("admin", "/v1/subscriptions/" + moves + "/plan-changes",
         "{\"planCode\": \"" + plan + "\", \"effectiveAt\": \"2027-01-20T00:00:00Z\"}");
@@ -73,6 +75,8 @@ class CustomersControllerTest {
     assertThat(onV1.json().size()).isEqualTo(2);
     // open segments first
     assertThat(onV1.json().get(0).path("subscriptionId").asLong()).isEqualTo(stays);
+    assertThat(onV1.json().get(0).path("customerId").asLong()).isEqualTo(staysCustomer); // for the dashboard's links
+    assertThat(onV1.json().get(1).path("customerId").asLong()).isEqualTo(movesCustomer);
     assertThat(onV1.json().get(0).path("to").isNull()).isTrue();
     assertThat(onV1.json().get(1).path("subscriptionId").asLong()).isEqualTo(moves);
     assertThat(onV1.json().get(1).path("to").asString()).isEqualTo("2027-01-20T00:00:00Z");

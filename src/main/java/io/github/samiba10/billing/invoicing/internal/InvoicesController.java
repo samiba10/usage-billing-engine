@@ -1,12 +1,9 @@
 package io.github.samiba10.billing.invoicing.internal;
 
-import java.time.Clock;
-
-import io.github.samiba10.billing.shared.DomainException;
-
-import io.github.samiba10.billing.invoicing.PeriodRef;
-
 import io.github.samiba10.billing.invoicing.InvoiceView;
+import io.github.samiba10.billing.invoicing.PeriodRef;
+import io.github.samiba10.billing.shared.DomainException;
+import java.time.Clock;
 import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

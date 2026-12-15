@@ -1,8 +1,5 @@
 package io.github.samiba10.billing.invoicing.internal;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import io.github.samiba10.billing.customers.CustomersApi;
 import io.github.samiba10.billing.invoicing.DocumentType;
 import io.github.samiba10.billing.invoicing.InvoiceView;
@@ -12,6 +9,8 @@ import io.github.samiba10.billing.shared.DomainException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

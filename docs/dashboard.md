@@ -4,8 +4,8 @@ A React app for a billing-ops person: customers, invoices, plans, reconciliation
 `frontend/` and is served by the Spring Boot app itself (ADR-12): one deployable, one origin, no CORS.
 
 Task 11 built the foundation (login, layout, hosting, routes), Task 13 the customer screens, Task 14 the
-invoice and reconciliation screens. Plans and events come in Tasks 15-16; until then those routes show a
-placeholder.
+invoice and reconciliation screens, Task 15 the plan screens and the price editor. The event explorer comes
+in Task 16; until then that route shows a placeholder.
 
 ## Run it
 
@@ -108,6 +108,52 @@ usage, billed and a signed diff, with an `OK` / `MISMATCH` / `UNBILLED` badge. A
 rows, and the summary above them ("0 mismatches · 1 unbilled · 1 ok") always counts the whole run. Admins
 get **Run now** (`POST /v1/reconciliation/run`), which shows the new run's rows.
 
+### Plans (`/plans`, `/plans/:code`)
+
+The list (`GET /v1/plans`) shows each plan's code, name and number of versions (corrections included).
+
+A plan's page (`GET /v1/plans/{code}/versions`, `GET /v1/meters`) lists its versions newest first. Each
+version shows:
+
+- its effective date (UTC) and a `LOCKED` badge once a subscription uses it;
+- the correction chain both ways: "corrected by v3" (a link to that version) and "corrects v1";
+- its prices in dollars: a flat fee "$49.00 per period, prorated by the second", a per-unit or package
+  price with its meter and unit, and tiered / volume prices as a table of `[from, to)` ranges, unit price
+  and tier fee;
+- the segments billed on it (`GET /v1/segments?planVersionId=`, each with its customer) linking to the
+  customer pages, with a count of open ones, or "Not used by any subscription."
+
+Admins get two ways to change prices, both through the price editor:
+
+| Action | Shown on | Starts from | Sends |
+|---|---|---|---|
+| **New version** | the page header | the latest version by date (a correction wins over what it corrects) | `POST /v1/plans/{code}/versions` with an effective date (a day, `T00:00:00Z`) |
+| **Correct prices** | a locked version not yet corrected | that version's prices | `POST /v1/plans/{code}/versions/{n}/corrections` (keeps the date, ADR-4) |
+
+After either, the page reloads and says what happened ("Created v4, effective 2027-04-01 00:00 UTC", or
+"v4 corrects v3. Run a re-rate to adjust invoiced periods."). The buttons come back only once the new list has loaded, so the next
+editor never starts from stale prices.
+
+### The price editor
+
+One block per price: type (flat, per unit, tiered, volume, package), meter, amount in dollars, package
+size, and for tiered / volume prices a row per tier (from, to, unit price, tier fee). "Add tier" starts the
+next tier where the last one ends; the last tier's "to" stays empty (unbounded).
+
+The editor checks what the server checks (`PlanValidator`) as soon as something changes, and keeps
+**Create version** disabled until the list of problems is empty:
+
+- the effective date is set (new versions);
+- amounts parse as dollars with at most 6 decimals, quantities as whole numbers;
+- tier 1 starts at 0, each tier starts where the previous one ends ("tier 2 starts at 1,500 but tier 1
+  ends at 1,000"), ends after it starts, and only the last is unbounded;
+- a package size is more than 0, at most one flat fee, at most one price per meter.
+
+What the server still refuses (an unknown meter, say) shows as its `invalid_plan` message under the form.
+The body holds only the fields a type uses, in integer micro-dollars: a tiered price is
+`{"type":"TIERED","meterCode":"api_calls","tiers":[{"fromQty":0,"toQty":1000,"unitPriceMicros":0}, ...]}`,
+and a tier fee of 0 is left out.
+
 A `403` from any admin action reads "Admins only" instead of breaking the page. The API enforces roles
 even when the dashboard's role is stale.
 
@@ -122,8 +168,13 @@ integer arithmetic and string padding only, with no floating-point division:
 | `formatMicros(micros)` | `400` -> `$0.0004`, `1000` -> `$0.001`, `49000000` -> `$49.00` (2 to 6 decimals, as needed) |
 | `formatSignedCents(cents)` | `50` -> `+$0.50`, `-60` -> `-$0.60` (adjustments next to their invoice) |
 | `sumCents(amounts)` | exact sum; throws instead of losing precision (the period total) |
+| `parseDollarsToMicros(text)` | `0.0004` -> `400`, `0.29` -> `290000`, `$1,234.5` -> `1234500000`; refuses `-1`, `abc`, `1e3` and `1.2345678` ("At most 6 decimals") |
 
-Both throw `RangeError` for a value beyond `Number.MAX_SAFE_INTEGER`, the largest integer JavaScript holds
+Parsing works on the digits as text (pad the fraction to 6 places, join, then one `Number`), so a typed
+price is never rounded through a float. `parseQuantity` in `src/lib/format.ts` does the same for tier
+bounds and package sizes (`1,000` -> `1000`).
+
+The formatters throw `RangeError` for a value beyond `Number.MAX_SAFE_INTEGER`, the largest integer JavaScript holds
 exactly (about $90 trillion in cents), so an amount is never shown rounded.
 
 ## Hosting

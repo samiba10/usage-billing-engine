@@ -1,9 +1,9 @@
 # Testing
 
-Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-14 (Task 12, the last
+Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-15 (Task 15, the last
 backend change, before the PR): **152 tests, 0 failures, 0 skipped**, about 2 minutes including Docker
 start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom),
-**62 tests, 0 failures** on 2026-12-15 (Task 14, before the PR).
+**108 tests, 0 failures** on 2026-12-15 (Task 15, before the PR).
 
 ## How
 
@@ -43,14 +43,14 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 |---|---|
 | `shared` | 94.7% (36 / 38) |
 | `catalog` | 91.6% (206 / 225) |
-| `customers` | 98.0% (148 / 151) |
+| `customers` | 98.1% (154 / 157) |
 | `ingestion` | 98.2% (109 / 111) |
 | `usage` | 98.1% (53 / 54) |
 | `rating` | 97.6% (83 / 85) |
 | `invoicing` | 100.0% (364 / 364) |
 | `reconciliation` | 98.2% (110 / 112) |
 | `web` | 100.0% (43 / 43) |
-| **Total** | **97.2% (1,153 / 1,186)** |
+| **Total** | **97.2% (1,159 / 1,192)** |
 
 ## Dashboard tests (Vitest)
 
@@ -59,12 +59,15 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 | `src/api/client.test.ts` | Basic + XHR headers, API error -> `ApiError`, non-JSON -> `unknown`, 204 | 4 |
 | `src/auth/AuthContext.test.tsx` | login via `/v1/me`, wrong password, logout, viewer role, refresh | 5 |
 | `src/App.test.tsx` | redirect to login and back, inline wrong password, deep link, sign out, `AdminOnly` | 6 |
-| `src/lib/money.test.ts` | `formatCents` / `formatMicros` / `formatSignedCents` / `sumCents`: credits, sub-cent prices, thousands, exactness limit | 20 |
+| `src/lib/money.test.ts` | `formatCents` / `formatMicros` / `formatSignedCents` / `sumCents`: credits, sub-cent prices, thousands, exactness limit; `parseDollarsToMicros`: sub-cent prices, grouping, 6-decimal limit, bad input, round trip with `formatMicros` | 40 |
+| `src/lib/format.test.ts` | `parseQuantity`: grouping, fractions and negatives refused, exactness limit | 11 |
+| `src/components/PriceEditor.test.tsx` | a tiered price submits exact micros and no extra keys; flat / per-unit / package; a tier gap and a bad price shown before submit; one price per meter, missing date; a correction starts from the version's prices; the server's `invalid_plan` message | 7 |
 | `src/pages/Customers.test.tsx` | one row per customer, filter by ref or name, link, API failure | 4 |
 | `src/pages/Customer.test.tsx` | segments with version labels, usage per meter, upcoming invoice lines and total, periods, no open period, unknown customer | 6 |
 | `src/pages/Invoices.test.tsx` | number, type, customer, period, signed totals; type filter; admin close job reloads; no buttons for viewers | 4 |
 | `src/pages/Invoice.test.tsx` | lines, the period's documents with signed amounts and total, re-rate 201 opens the adjustment, 204 says nothing changed, viewer has no button, adjustment links its invoice, unknown number | 7 |
 | `src/pages/Reconciliation.test.tsx` | usage / billed / diff and badge, summary, status filter, "0 mismatches", admin run, 403 -> "Admins only", viewer has no button | 6 |
-| **Total** | | **62** |
+| `src/pages/Plan.test.tsx` | plans list; versions newest first with date, lock and the correction chain; prices and tiers in dollars; segments with customer links; no buttons for viewers; admin correction and new version send the right body; no new version while the list reloads | 8 |
+| **Total** | | **108** |
 
 The report is at `target/site/jacoco/index.html` after `mvn verify` (`make test`).
