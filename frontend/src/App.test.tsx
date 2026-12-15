@@ -24,13 +24,13 @@ describe('routes', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('{"username":"viewer","role":"VIEWER"}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
     );
-    renderAt('/invoices/INV-000003');
+    renderAt('/plans/pro');
 
     await userEvent.type(screen.getByLabelText('Username'), 'viewer');
     await userEvent.type(screen.getByLabelText('Password'), 'viewer-dev-password');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Invoice INV-000003' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Plan pro' })).toBeInTheDocument();
     expect(screen.getByText('viewer')).toBeInTheDocument();
   });
 

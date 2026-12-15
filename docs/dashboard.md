@@ -3,8 +3,9 @@
 A React app for a billing-ops person: customers, invoices, plans, reconciliation and events. It lives in
 `frontend/` and is served by the Spring Boot app itself (ADR-12): one deployable, one origin, no CORS.
 
-Task 11 built the foundation (login, layout, hosting, routes); Task 13 the customer screens. The other
-screens come in Tasks 14-16; until then those routes show a placeholder.
+Task 11 built the foundation (login, layout, hosting, routes), Task 13 the customer screens, Task 14 the
+invoice and reconciliation screens. Plans and events come in Tasks 15-16; until then those routes show a
+placeholder.
 
 ## Run it
 
@@ -78,6 +79,38 @@ ref or name, case-insensitive, in the browser.
 Plan version labels come from `GET /v1/plans` and each plan's versions. Until they load, a segment shows
 `version 31`. Every time is shown in UTC, like billing.
 
+### Invoices (`/invoices`)
+
+The newest 200 documents of all customers (`GET /v1/invoices?limit=200`), newest number first: number,
+type (`INVOICE` / `ADJUSTMENT`), customer, period, finalized time and total (a credit shows as `-$0.60`).
+A type filter narrows the list. Admins also get two buttons that run the background jobs now:
+
+- **Close due periods** (`POST /v1/periods/close-due`) shows "Closed 2 periods in 37 ms".
+- **Re-rate due periods** (`POST /v1/periods/rerate-due`) shows "Issued 1 adjustment in 44 ms".
+
+Both reload the list.
+
+### Invoice (`/invoices/:number`)
+
+The document's lines (quantity, amount, how it was rated) and total, then **every document of the same
+period** (`GET /v1/periods/{id}/documents`). Adjustments are signed (`+$0.50`, `-$0.60`) and the footer
+gives the period total: what the period costs today. An adjustment links to the invoice it adjusts.
+
+Admins get **Re-rate period** (`POST /v1/periods/{id}/rerate`):
+
+- `201` opens the new adjustment.
+- `204` says "Nothing changed - no document issued", and no number is taken.
+
+### Reconciliation (`/reconciliation`)
+
+Rows of the latest run (`GET /v1/reconciliation`), problems first. Each row shows period, customer, meter,
+usage, billed and a signed diff, with an `OK` / `MISMATCH` / `UNBILLED` badge. A status filter narrows the
+rows, and the summary above them ("0 mismatches · 1 unbilled · 1 ok") always counts the whole run. Admins
+get **Run now** (`POST /v1/reconciliation/run`), which shows the new run's rows.
+
+A `403` from any admin action reads "Admins only" instead of breaking the page. The API enforces roles
+even when the dashboard's role is stale.
+
 ## Money in the UI
 
 Amounts arrive as integer cents and prices as integer micro-dollars. `src/lib/money.ts` formats them with
@@ -87,6 +120,8 @@ integer arithmetic and string padding only, with no floating-point division:
 |---|---|
 | `formatCents(cents)` | `-60` -> `-$0.60`, `5` -> `$0.05`, `123456789` -> `$1,234,567.89` |
 | `formatMicros(micros)` | `400` -> `$0.0004`, `1000` -> `$0.001`, `49000000` -> `$49.00` (2 to 6 decimals, as needed) |
+| `formatSignedCents(cents)` | `50` -> `+$0.50`, `-60` -> `-$0.60` (adjustments next to their invoice) |
+| `sumCents(amounts)` | exact sum; throws instead of losing precision (the period total) |
 
 Both throw `RangeError` for a value beyond `Number.MAX_SAFE_INTEGER`, the largest integer JavaScript holds
 exactly (about $90 trillion in cents), so an amount is never shown rounded.

@@ -23,8 +23,9 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
   (`INV-000001`, proven under concurrency); an upcoming-invoice preview; finalized documents are immutable.
 - **Re-rating**: late events and price corrections are billed as adjustment documents, never by editing.
 - **Reconciliation**: a nightly report per period and meter - `OK`, `MISMATCH` or `UNBILLED`.
-- **Dashboard** (foundation): a React app served by the app at http://localhost:8080 - sign in with the
-  users below, role-aware layout; screens come next ([Dashboard](docs/dashboard.md)).
+- **Dashboard**: a React app served by the app at http://localhost:8080 - customers with their usage and
+  upcoming invoice, invoices with every adjustment of a period, re-rating and reconciliation, role-aware
+  (viewer reads, admin acts); plans and the event explorer come next ([Dashboard](docs/dashboard.md)).
 - **Proof**: 152 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 

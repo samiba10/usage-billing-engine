@@ -3,8 +3,11 @@ import { useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
 import { Customer } from './pages/Customer';
 import { Customers } from './pages/Customers';
+import { Invoice } from './pages/Invoice';
+import { Invoices } from './pages/Invoices';
 import { Login } from './pages/Login';
 import { Placeholder } from './pages/Placeholder';
+import { Reconciliation } from './pages/Reconciliation';
 
 /** Signed-out users go to /login, which sends them back to the page they asked for. */
 function RequireAuth() {
@@ -22,11 +25,11 @@ export function AppRoutes() {
         <Route path="/" element={<Navigate to="/customers" replace />} />
         <Route path="/customers" element={<Customers />} />
         <Route path="/customers/:id" element={<Customer />} />
-        <Route path="/invoices" element={<Placeholder title="Invoices" />} />
-        <Route path="/invoices/:number" element={<Placeholder title="Invoice" param="number" />} />
+        <Route path="/invoices" element={<Invoices />} />
+        <Route path="/invoices/:number" element={<Invoice />} />
         <Route path="/plans" element={<Placeholder title="Plans" />} />
         <Route path="/plans/:code" element={<Placeholder title="Plan" param="code" />} />
-        <Route path="/reconciliation" element={<Placeholder title="Reconciliation" />} />
+        <Route path="/reconciliation" element={<Reconciliation />} />
         <Route path="/events" element={<Placeholder title="Events" />} />
         <Route path="*" element={<Placeholder title="Page not found" />} />
       </Route>

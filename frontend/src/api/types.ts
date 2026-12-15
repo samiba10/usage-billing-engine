@@ -102,3 +102,22 @@ export interface PlanVersion {
   correctedById: number | null;
   prices: unknown[];
 }
+
+export type ReconStatus = 'OK' | 'MISMATCH' | 'UNBILLED';
+
+/** `ReconciliationRow`: `diff = rawQuantity - billedQuantity`. */
+export interface ReconciliationRow {
+  periodId: number;
+  customerId: number;
+  meterCode: string;
+  rawQuantity: number;
+  billedQuantity: number;
+  diff: number;
+  status: ReconStatus;
+}
+
+/** `JobRun` from the job triggers. */
+export interface JobRun {
+  count: number;
+  millis: number;
+}

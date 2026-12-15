@@ -1,4 +1,4 @@
-import { formatCents, formatMicros } from './money';
+import { formatCents, formatMicros, formatSignedCents, sumCents } from './money';
 
 describe('formatCents', () => {
   it.each([
@@ -37,5 +37,19 @@ describe('formatMicros', () => {
 
   it('refuses prices it cannot show exactly', () => {
     expect(() => formatMicros(2 ** 53)).toThrow(RangeError);
+  });
+});
+
+describe('formatSignedCents and sumCents', () => {
+  it('marks charges with + and credits with -', () => {
+    expect(formatSignedCents(50)).toBe('+$0.50');
+    expect(formatSignedCents(-60)).toBe('-$0.60');
+    expect(formatSignedCents(0)).toBe('$0.00');
+  });
+
+  it('adds exactly and refuses to overflow', () => {
+    expect(sumCents([6050, 50, -60])).toBe(6040);
+    expect(sumCents([])).toBe(0);
+    expect(() => sumCents([Number.MAX_SAFE_INTEGER, 1])).toThrow(RangeError);
   });
 });

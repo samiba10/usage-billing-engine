@@ -40,3 +40,19 @@ export function formatMicros(micros: number): string {
   const decimals = String(fraction).padStart(6, '0').replace(/0+$/, '').padEnd(2, '0');
   return `${sign}$${whole}.${decimals}`;
 }
+
+/** Like {@link formatCents}, with `+` on positive amounts: how an adjustment reads next to its invoice. */
+export function formatSignedCents(cents: number): string {
+  return cents > 0 ? `+${formatCents(cents)}` : formatCents(cents);
+}
+
+/** Exact sum of integer cents; throws `RangeError` instead of losing precision. */
+export function sumCents(amounts: number[]): number {
+  let total = 0;
+  for (const amount of amounts) {
+    requireExact(amount, 'Amount');
+    total += amount;
+    requireExact(total, 'Total');
+  }
+  return total;
+}
