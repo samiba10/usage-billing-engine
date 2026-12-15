@@ -1,0 +1,19 @@
+# Production profile (SPRING_PROFILES_ACTIVE=prod, Railway). Every secret comes from the environment and has no
+# default: ProdSettingsCheck stops the start-up, naming each missing variable, before anything connects.
+spring:
+  datasource:
+    url: ${DB_URL:}
+    username: ${DB_USER:}
+    password: ${DB_PASSWORD:}
+
+billing:
+  ingestion:
+    api-key: ${INGESTION_API_KEY:}
+  # Replaces the dev users: BCrypt hashes only (docs/deploy.md shows how to make one).
+  users:
+    - username: admin
+      password-hash: ${ADMIN_PASSWORD_HASH:}
+      role: ADMIN
+    - username: viewer
+      password-hash: ${VIEWER_PASSWORD_HASH:}
+      role: VIEWER

@@ -33,7 +33,7 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
 - **Benchmarks**: k6 against the real app and PostgreSQL (4 vCPUs, one machine): 11,376 events/s in batches
   of 1,000 (target 5,000) and 1,000 periods with 1,000,000 events closed in 7.2 s (target 60 s)
   ([Benchmarks](docs/benchmarks.md)).
-- **Proof**: 156 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
+- **Proof**: 163 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
 ## Run it
@@ -61,6 +61,9 @@ Dev users (HTTP Basic, dev only - change them for any real deploy):
 
 Usage events: `POST /v1/events` with header `X-Api-Key: dev-ingestion-key` (dev only; set `INGESTION_API_KEY`).
 
+Deployed with `SPRING_PROFILES_ACTIVE=prod`, the app refuses to start until every secret is set: database,
+BCrypt password hashes, an ingestion key that is not the dev one ([Deploy](docs/deploy.md)).
+
 ## Docs
 
 - [Design](docs/superpowers/specs/2026-12-09-usage-billing-engine-design.md)
@@ -69,4 +72,5 @@ Usage events: `POST /v1/events` with header `X-Api-Key: dev-ingestion-key` (dev 
   [ingestion](docs/ingestion.md), [usage](docs/usage.md), [rating](docs/rating.md),
   [invoicing](docs/invoicing.md), [re-rating](docs/rerating.md), [reconciliation](docs/reconciliation.md),
   [dashboard](docs/dashboard.md)
+- [Simulator](docs/simulator.md), [benchmarks](docs/benchmarks.md), [deploy](docs/deploy.md)
 - [API](docs/api.md), [testing](docs/testing.md), [changelog](docs/changelog.md)

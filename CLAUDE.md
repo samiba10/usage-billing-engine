@@ -53,6 +53,8 @@ make simulate ARGS="--customers 50 --days 45 --seed 42 --settle"  # seeded run a
 make bench                               # k6 benchmarks -> bench/results/<date>-<host>.json (docs/benchmarks.md)
 ```
 Dev users (HTTP Basic): `admin` / `admin-dev-password`, `viewer` / `viewer-dev-password`.
+Profile `prod` (Railway, `docs/deploy.md`): secrets only from the environment, `ProdSettingsCheck` refuses to start
+without them; deploys run from `.github/workflows/deploy.yml` after CI passes on `main`.
 Ingestion: `X-Api-Key: dev-ingestion-key`. Tests control time with `MutableClock` (`@Import(TestClockConfig.class)`).
 
 ## Rules that must not break
