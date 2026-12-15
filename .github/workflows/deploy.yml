@@ -1,0 +1,46 @@
+# Deploys main to Railway after CI passed on it (docs/deploy.md). Needs the repo secret RAILWAY_TOKEN
+# (a Railway project token) and the repo variable APP_URL (https://<app>.up.railway.app).
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  railway:
+    # only a push to main whose CI succeeded (or a manual run)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Install the Railway CLI
+        run: npm install --global @railway/cli@5.88.0
+      - name: Build and deploy (waits for the build; Railway switches over once /actuator/health answers)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: railway up --ci --service app
+      - name: Wait until the app is UP (5 minutes at most)
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS --max-time 10 "$APP_URL/actuator/health" | grep -q '"status":"UP"'; then
+              echo "UP: $APP_URL"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::$APP_URL/actuator/health was not UP after 5 minutes"; exit 1

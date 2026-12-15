@@ -1,7 +1,7 @@
 # Testing
 
-Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-15 (Task 16, the last
-backend change, before the PR): **156 tests, 0 failures, 0 skipped**, about 2 minutes including Docker
+Backend numbers on this page come from one run of `mvn -B -ntp verify` on 2026-12-15 (Task 19, the last
+backend change, before the PR): **163 tests, 0 failures, 0 skipped**, about 2 minutes including Docker
 start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + Testing Library, jsdom),
 **113 tests, 0 failures** on 2026-12-15 (Task 16, before the PR).
 
@@ -25,7 +25,7 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 |---|---|---|
 | App | `ApplicationSmokeTest` (health, auth, roles, OpenAPI) | 6 |
 | App | `ModularityTest` | 1 |
-| Web | `MeControllerTest` (roles, no Basic challenge for the dashboard), `SpaHostingTest` (deep links) | 2 + 1 |
+| Web | `MeControllerTest` (roles, no Basic challenge for the dashboard), `SpaHostingTest` (deep links), `ProdProfileTest` (prod secrets: starts with all of them, refuses to start without one, with a plain password or with the dev key) | 2 + 1 + 7 |
 | App | `EndToEndBillingTest` (3 customers, 2 months, duplicates, late events, plan change, cancel) | 1 |
 | Shared | `MoneyTest`, `HashingTest`, `GlobalExceptionHandlerTest` | 7 + 1 + 3 |
 | Catalog | `PlanValidatorTest`, `CatalogApiTest`, `CatalogControllerTest` | 14 + 8 + 9 |
@@ -35,7 +35,7 @@ start-up. The dashboard has its own suite: `npm test` in `frontend/` (Vitest + T
 | Rating | `RatingEngineTest`, `RatingPropertiesTest` (5 properties x 1,000 tries) | 18 + 5 |
 | Invoicing | `FinalizerTest`, `UpcomingInvoiceTest`, `ConcurrentFinalizeTest`, `RerateTest`, `SchedulingTest`, `RerateJobTest`, `InvoiceListTest` (lists, job triggers) | 10 + 4 + 2 + 3 + 1 + 1 + 4 |
 | Reconciliation | `ReconciliationTest`, `ReconciliationJobTest`, `EventExplorerTest` (late, unbilled, duplicates, prefix, limits) | 6 + 1 + 3 |
-| **Total** | | **156** |
+| **Total** | | **163** |
 
 ## Simulator tests (Vitest)
 
@@ -66,8 +66,8 @@ so CI does not run them.
 | `rating` | 97.6% (83 / 85) |
 | `invoicing` | 100.0% (367 / 367) |
 | `reconciliation` | 98.6% (145 / 147) |
-| `web` | 100.0% (43 / 43) |
-| **Total** | **97.3% (1,205 / 1,238)** |
+| `web` | 100.0% (64 / 64) |
+| **Total** | **97.4% (1,226 / 1,259)** |
 
 ## Dashboard tests (Vitest)
 
