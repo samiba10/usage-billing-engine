@@ -1,6 +1,8 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
+import { Customer } from './pages/Customer';
+import { Customers } from './pages/Customers';
 import { Login } from './pages/Login';
 import { Placeholder } from './pages/Placeholder';
 
@@ -18,8 +20,8 @@ export function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route element={<RequireAuth />}>
         <Route path="/" element={<Navigate to="/customers" replace />} />
-        <Route path="/customers" element={<Placeholder title="Customers" />} />
-        <Route path="/customers/:id" element={<Placeholder title="Customer" param="id" />} />
+        <Route path="/customers" element={<Customers />} />
+        <Route path="/customers/:id" element={<Customer />} />
         <Route path="/invoices" element={<Placeholder title="Invoices" />} />
         <Route path="/invoices/:number" element={<Placeholder title="Invoice" param="number" />} />
         <Route path="/plans" element={<Placeholder title="Plans" />} />

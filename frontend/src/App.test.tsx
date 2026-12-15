@@ -47,9 +47,9 @@ describe('routes', () => {
 
   it('opens a deep link directly when already signed in', () => {
     signedInAs('admin', 'ADMIN');
-    renderAt('/customers/42');
+    renderAt('/plans/pro');
 
-    expect(screen.getByRole('heading', { name: 'Customer 42' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Plan pro' })).toBeInTheDocument();
   });
 
   it('sign out returns to the login page', async () => {
