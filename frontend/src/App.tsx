@@ -3,10 +3,11 @@ import { useAuth } from './auth/AuthContext';
 import { Layout } from './components/Layout';
 import { Customer } from './pages/Customer';
 import { Customers } from './pages/Customers';
+import { Events } from './pages/Events';
 import { Invoice } from './pages/Invoice';
 import { Invoices } from './pages/Invoices';
 import { Login } from './pages/Login';
-import { Placeholder } from './pages/Placeholder';
+import { NotFound } from './pages/NotFound';
 import { Plan } from './pages/Plan';
 import { Plans } from './pages/Plans';
 import { Reconciliation } from './pages/Reconciliation';
@@ -32,8 +33,8 @@ export function AppRoutes() {
         <Route path="/plans" element={<Plans />} />
         <Route path="/plans/:code" element={<Plan />} />
         <Route path="/reconciliation" element={<Reconciliation />} />
-        <Route path="/events" element={<Placeholder title="Events" />} />
-        <Route path="*" element={<Placeholder title="Page not found" />} />
+        <Route path="/events" element={<Events />} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   );

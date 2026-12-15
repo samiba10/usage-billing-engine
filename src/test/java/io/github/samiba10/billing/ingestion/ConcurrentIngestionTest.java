@@ -68,5 +68,11 @@ class ConcurrentIngestionTest {
         .param("ref", customer).query(Long.class).single();
     assertThat(rows).isEqualTo(500);
     assertThat(accepted).isEqualTo(500);
+    // every other arrival was counted on its row: 8 x 500 - 500
+    long duplicates = jdbc.sql("""
+        select sum(duplicate_count) from usage_events e join customers c on c.id = e.customer_id
+        where c.external_ref = :ref""")
+        .param("ref", customer).query(Long.class).single();
+    assertThat(duplicates).isEqualTo(3_500);
   }
 }

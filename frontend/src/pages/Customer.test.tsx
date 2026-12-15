@@ -84,6 +84,7 @@ describe('Customer', () => {
     renderPage(<Customer />, '/customers/7', '/customers/:id');
 
     expect(await screen.findByRole('heading', { name: 'Acme Corp' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Raw events' })).toHaveAttribute('href', '/events?customerId=7');
     const segments = within(screen.getByRole('table', { name: 'Segments of subscription 11' }));
     const rows = segments.getAllByRole('row').slice(1);
     expect(rows).toHaveLength(2);

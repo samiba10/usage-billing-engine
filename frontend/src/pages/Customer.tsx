@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { ApiError } from '../api/client';
 import type { CustomerDetails, Invoice, PeriodRef, Subscription, UsageTotals } from '../api/types';
 import { useApi } from '../api/useApi';
@@ -42,7 +42,10 @@ export function Customer() {
       <div>
         <h1 className="text-xl font-semibold">{c.name}</h1>
         <p className="font-mono text-sm text-slate-500">
-          {c.externalRef} · id {c.id}
+          {c.externalRef} · id {c.id} ·{' '}
+          <Link to={`/events?customerId=${c.id}`} className="font-sans text-sky-700 hover:underline">
+            Raw events
+          </Link>
         </p>
       </div>
 

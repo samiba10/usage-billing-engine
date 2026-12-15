@@ -81,8 +81,7 @@ class IngestionService implements IngestionPort {
     if (inserted) {
       return new IngestResult(e.eventId(), IngestStatus.ACCEPTED, null);
     }
-    String stored = events.storedHash(customerId, e.eventId()).orElseThrow();
-    return stored.equals(hash)
+    return events.countDuplicate(customerId, e.eventId(), hash)
         ? new IngestResult(e.eventId(), IngestStatus.DUPLICATE, null)
         : new IngestResult(e.eventId(), IngestStatus.CONFLICT, "payload_differs");
   }
