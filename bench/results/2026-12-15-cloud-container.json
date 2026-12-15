@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-15T11:05:26.071Z",
+  "host": "cloud-container",
+  "machine": {
+    "os": "Linux 6.18.44-fc-v1782",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cpus": 4,
+    "memoryBytes": 16868556800,
+    "docker": "4 CPUs, 16868556800 bytes, Ubuntu 24.04.5 LTS, Docker 29.9.3"
+  },
+  "k6": "k6 v2.4.0 (commit/dd9395906d, go1.26.11, linux/amd64)",
+  "postgres": {
+    "version": "PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit",
+    "shared_buffers": "128MB",
+    "work_mem": "4MB",
+    "max_connections": "100",
+    "events": 1895582
+  },
+  "ingestBatch": {
+    "vus": 8,
+    "requests": 687,
+    "requestsPerSecond": 11.3759828211349,
+    "eventsAccepted": 687000,
+    "eventsPerSecond": 11376,
+    "failedRate": 0,
+    "durationMs": {
+      "avg": 688.4854527671034,
+      "med": 659.801959,
+      "p95": 980.3323808999994,
+      "p99": 1245.69935928,
+      "max": 1393.152491
+    }
+  },
+  "ingestSingle": {
+    "vus": 32,
+    "requests": 108166,
+    "eventsAccepted": 108166,
+    "eventsPerSecond": 1797,
+    "failedRate": 0,
+    "durationMs": {
+      "avg": 17.48305667891932,
+      "med": 15.849291000000001,
+      "p95": 35.71599925,
+      "p99": 47.013777500000025,
+      "max": 87.179711
+    }
+  },
+  "close": {
+    "customers": 1000,
+    "period": [
+      "2026-11-05T00:00:00.000Z",
+      "2026-12-05T00:00:00.000Z"
+    ],
+    "seedSqlSeconds": 43,
+    "periodsClosed": 1000,
+    "serverMillis": 7164,
+    "requestMs": 7228.90289
+  },
+  "explainTotalsQuery": [
+    "HashAggregate  (cost=1255.36..1255.38 rows=1 width=34) (actual time=2.964..2.965 rows=1 loops=1)",
+    "  Group Key: meter_code",
+    "  Batches: 1  Memory Usage: 24kB",
+    "  Buffers: shared hit=982 read=32",
+    "  ->  Index Scan using usage_events_customer_occurred on usage_events  (cost=0.43..1250.19 rows=517 width=18) (actual time=0.050..2.822 rows=1000 loops=1)",
+    "        Index Cond: ((customer_id = 19) AND (occurred_at >= '2026-11-05 00:00:00+00'::timestamp with time zone) AND (occurred_at < '2026-12-05 00:00:00+00'::timestamp with time zone))",
+    "        Buffers: shared hit=982 read=32",
+    "Planning:",
+    "  Buffers: shared hit=183 read=16",
+    "Planning Time: 1.012 ms",
+    "Execution Time: 3.036 ms"
+  ]
+}

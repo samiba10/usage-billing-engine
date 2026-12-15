@@ -30,6 +30,9 @@ deploy are being built now (see [the changelog](docs/changelog.md) and
 - **Simulator**: a seeded CLI that builds 50 customers and 45 days of traffic (bursts, plan changes,
   retried batches, late events) through the REST API, then re-rates and reconciles: 164,530 events, 0
   mismatches; the same seed again is all `DUPLICATE` ([Simulator](docs/simulator.md)).
+- **Benchmarks**: k6 against the real app and PostgreSQL (4 vCPUs, one machine): 11,376 events/s in batches
+  of 1,000 (target 5,000) and 1,000 periods with 1,000,000 events closed in 7.2 s (target 60 s)
+  ([Benchmarks](docs/benchmarks.md)).
 - **Proof**: 156 tests on real PostgreSQL, 97% line coverage, including an end-to-end run of three customers
   over two months ([Testing](docs/testing.md)).
 
