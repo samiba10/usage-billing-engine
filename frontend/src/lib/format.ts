@@ -20,3 +20,15 @@ export function formatSignedQuantity(quantity: number): string {
 export function formatDate(iso: string): string {
   return iso.slice(0, 10);
 }
+
+const QUANTITY = /^(\d{1,3}(?:,\d{3})+|\d+)$/;
+
+/** A whole quantity an admin types (`1,000` or `1000`) -> its number; refuses fractions and negatives. */
+export function parseQuantity(text: string): number {
+  const match = QUANTITY.exec(text.trim());
+  if (!match) throw new Error('Enter a whole number like 1,000');
+  const [, digits = ''] = match;
+  const quantity = Number(digits.replaceAll(',', ''));
+  if (!Number.isSafeInteger(quantity)) throw new Error('Too large to hold exactly');
+  return quantity;
+}

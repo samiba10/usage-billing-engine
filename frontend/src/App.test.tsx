@@ -24,13 +24,13 @@ describe('routes', () => {
     vi.spyOn(globalThis, 'fetch').mockResolvedValue(
       new Response('{"username":"viewer","role":"VIEWER"}', { status: 200, headers: { 'Content-Type': 'application/json' } }),
     );
-    renderAt('/plans/pro');
+    renderAt('/events');
 
     await userEvent.type(screen.getByLabelText('Username'), 'viewer');
     await userEvent.type(screen.getByLabelText('Password'), 'viewer-dev-password');
     await userEvent.click(screen.getByRole('button', { name: 'Sign in' }));
 
-    expect(await screen.findByRole('heading', { name: 'Plan pro' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Events' })).toBeInTheDocument();
     expect(screen.getByText('viewer')).toBeInTheDocument();
   });
 
@@ -47,9 +47,9 @@ describe('routes', () => {
 
   it('opens a deep link directly when already signed in', () => {
     signedInAs('admin', 'ADMIN');
-    renderAt('/plans/pro');
+    renderAt('/events');
 
-    expect(screen.getByRole('heading', { name: 'Plan pro' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Events' })).toBeInTheDocument();
   });
 
   it('sign out returns to the login page', async () => {

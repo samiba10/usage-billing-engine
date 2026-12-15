@@ -92,7 +92,27 @@ export interface PlanSummary {
   versions: number;
 }
 
-/** `PlanVersionView` (prices typed in Task 15). */
+export type PriceType = 'FLAT' | 'PER_UNIT' | 'TIERED' | 'VOLUME' | 'PACKAGE';
+
+/** `TierView`: `[fromQty, toQty)`, `toQty` null = unbounded; prices in micro-dollars. */
+export interface TierView {
+  fromQty: number;
+  toQty: number | null;
+  unitPriceMicros: number;
+  flatFeeMicros: number;
+}
+
+/** `PriceView`: `meterCode` null = FLAT; `amountMicros` / `packageSize` 0 where the type has none. */
+export interface PriceView {
+  id: number;
+  type: PriceType;
+  meterCode: string | null;
+  amountMicros: number;
+  packageSize: number;
+  tiers: TierView[];
+}
+
+/** `PlanVersionView`: `locked` once billed; `correctedById` = the version that replaced it. */
 export interface PlanVersion {
   id: number;
   planCode: string;
@@ -100,7 +120,40 @@ export interface PlanVersion {
   effectiveFrom: string;
   locked: boolean;
   correctedById: number | null;
-  prices: unknown[];
+  prices: PriceView[];
+}
+
+/** `MeterView` */
+export interface Meter {
+  code: string;
+  unit: string;
+  aggregation: 'SUM' | 'MAX';
+}
+
+/** A row of `GET /v1/segments?planVersionId=`: a segment billed on that version, with its customer. */
+export interface VersionUse extends Segment {
+  customerId: number;
+}
+
+/** What `POST .../versions` and `.../corrections` take: prices in micros, no ids. */
+export interface TierRequest {
+  fromQty: number;
+  toQty: number | null;
+  unitPriceMicros: number;
+  flatFeeMicros?: number;
+}
+
+export interface PriceRequest {
+  type: PriceType;
+  meterCode?: string;
+  amountMicros?: number;
+  packageSize?: number;
+  tiers?: TierRequest[];
+}
+
+export interface VersionRequest {
+  effectiveFrom?: string;
+  prices: PriceRequest[];
 }
 
 export type ReconStatus = 'OK' | 'MISMATCH' | 'UNBILLED';

@@ -1,8 +1,7 @@
 package io.github.samiba10.billing.catalog.internal;
 
-import io.github.samiba10.billing.catalog.PlanSummary;
-
 import io.github.samiba10.billing.catalog.MeterView;
+import io.github.samiba10.billing.catalog.PlanSummary;
 import io.github.samiba10.billing.catalog.PlanVersionView;
 import io.github.samiba10.billing.catalog.internal.CatalogRequests.CorrectionRequest;
 import io.github.samiba10.billing.catalog.internal.CatalogRequests.CreateMeterRequest;

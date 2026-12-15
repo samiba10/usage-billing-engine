@@ -1,4 +1,4 @@
-import { formatCents, formatMicros, formatSignedCents, sumCents } from './money';
+import { formatCents, formatMicros, formatSignedCents, parseDollarsToMicros, sumCents } from './money';
 
 describe('formatCents', () => {
   it.each([
@@ -51,5 +51,38 @@ describe('formatSignedCents and sumCents', () => {
     expect(sumCents([6050, 50, -60])).toBe(6040);
     expect(sumCents([])).toBe(0);
     expect(() => sumCents([Number.MAX_SAFE_INTEGER, 1])).toThrow(RangeError);
+  });
+});
+
+describe('parseDollarsToMicros', () => {
+  it.each([
+    ['0.0004', 400],
+    ['0.29', 290_000],
+    ['49', 49_000_000],
+    ['1,234.5', 1_234_500_000],
+    ['0', 0],
+    ['0.000001', 1],
+    [' $19.99 ', 19_990_000],
+    ['1234567.123456', 1_234_567_123_456],
+  ])('%j -> %d micros', (input, micros) => {
+    expect(parseDollarsToMicros(input)).toBe(micros);
+  });
+
+  it('refuses more precision than a micro-dollar', () => {
+    expect(() => parseDollarsToMicros('1.2345678')).toThrow('At most 6 decimals');
+  });
+
+  it.each(['-1', 'abc', '', '1.', '.5', '1,23.4', '1e3', '0x10', '1.2.3'])('refuses %j', (input) => {
+    expect(() => parseDollarsToMicros(input)).toThrow(Error);
+  });
+
+  it('refuses amounts it cannot hold exactly', () => {
+    expect(() => parseDollarsToMicros('9007199254.740992')).toThrow('Too large');
+  });
+
+  it('round-trips with formatMicros', () => {
+    for (const micros of [0, 1, 400, 1_000, 290_000, 49_000_000, 1_234_567_890_000]) {
+      expect(parseDollarsToMicros(formatMicros(micros))).toBe(micros);
+    }
   });
 });

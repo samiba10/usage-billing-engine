@@ -1,16 +1,14 @@
 package io.github.samiba10.billing.customers.internal;
 
-import org.springframework.web.bind.annotation.RequestParam;
-
-import io.github.samiba10.billing.customers.SegmentView;
-
 import io.github.samiba10.billing.customers.CustomerView;
 import io.github.samiba10.billing.customers.SubscriptionView;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -39,10 +37,18 @@ class CustomersController {
     this.clock = clock;
   }
 
+  /** A segment and the customer it bills. */
+  record VersionUse(long id, long subscriptionId, long customerId, long planVersionId, Instant from, Instant to) {}
+
   /** Which subscriptions use a plan version: before correcting it, see who it bills. */
   @GetMapping("/segments")
-  List<SegmentView> segments(@RequestParam long planVersionId) {
-    return service.segmentsUsingVersion(planVersionId);
+  List<VersionUse> segments(@RequestParam long planVersionId) {
+    Map<Long, Long> customerOf = new HashMap<>();
+    return service.segmentsUsingVersion(planVersionId).stream()
+        .map(g -> new VersionUse(g.id(), g.subscriptionId(),
+            customerOf.computeIfAbsent(g.subscriptionId(), sub -> service.subscription(sub).customerId()),
+            g.planVersionId(), g.from(), g.to()))
+        .toList();
   }
 
   @PostMapping("/customers")
